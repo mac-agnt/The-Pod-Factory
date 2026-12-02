@@ -66,6 +66,7 @@ import {
   buildGraph
 } from "./data";
 import { BRIEF } from "./briefData";
+import { OPS_PAGES } from "../pod/pages";
 
 /* ── Locked layout ──────────────────────────────────────────────────────────
    These two rules hold for every client build, whatever data.js says:
@@ -1236,7 +1237,7 @@ export default class PulseLogic extends DCLogic {
   go(page, extra){
     const st = this.state;
     const route = (p, tab) => p === "Agents" && tab === "approvals" ? "Approvals" : p;
-    const order = NAV.flat.map(n => n.page).concat(["Settings"]);
+    const order = NAV.flat.map(n => n.page).concat(OPS_PAGES.map(o => o.page), ["Settings"]);
     const from = order.indexOf(route(st.page, st.agentsTab)), to = order.indexOf(page);
     if (from > -1 && to > -1 && from !== to) this.setState(p => ({navDir: to > from ? 1 : -1, navSeq:(p.navSeq || 0) + 1}));
     const tab = page === "Approvals" ? {agentsTab:"approvals"} : page === "Agents" ? {agentsTab:"agents"} : {};
@@ -3101,17 +3102,30 @@ export default class PulseLogic extends DCLogic {
       .concat(ASPECT_DEFS.map(a => boardItem(a.id, a.label, a.color)))
       .concat(st.extraFilters.map(name => boardItem(name, name, "var(--accent)")));
     const workItems = NAV.work.map(railItem);
+    const opsPage = OPS_PAGES.find(o => o.page === page);
+    /* The Pod Factory's operating workspaces: their own group after the locked ones. */
+    const opsTabs = st.opsTab || {};
+    const opsItems = OPS_PAGES.map(o => {
+      const cur = opsTabs[o.page] || (o.tabs[0] && o.tabs[0].id) || "";
+      const kids = o.tabs.length ? o.tabs.map(t => ({key: o.page + ":" + t.id, label: t.label, count: "",
+        active: page === o.page && cur === t.id,
+        go: () => this.go(o.page, {opsTab: Object.assign({}, this.state.opsTab || {}, {[o.page]: t.id})})})) : null;
+      return {key: o.page, label: o.label, d: o.d, count: "", live: false,
+        active: !kids && page === o.page, within: !!kids && page === o.page, children: kids, add: null,
+        go: () => this.go(o.page)};
+    });
     const side = {
       top: NAV.top.map(railItem), section: NAV.section,
       groups: [
         {key:"dashboards", title: NAV.section, items: boards,
           add: {label:"Add dashboard", go: () => this.go("Dashboard", {filterMenuOpen:true})}},
-        {key:"workspace", title: NAV.workTitle, items: workItems, add:null}
+        {key:"workspace", title: NAV.workTitle, items: workItems, add:null},
+        {key:"operations", title: "Operations", items: opsItems, add:null}
       ],
       // Every grouped row in rail order; views that look a page up by key read this.
-      dash: boards.concat(workItems),
+      dash: boards.concat(workItems, opsItems),
       // Changes whenever the highlight must move, so SideNav re-measures.
-      activeKey: routeKey + ":" + (page === "Records" ? st.recSection : page === "Work" ? st.workSection : page === "Agents" ? st.agentsTab : page === "Dashboard" ? st.aspect : ""),
+      activeKey: routeKey + ":" + (page === "Records" ? st.recSection : page === "Work" ? st.workSection : page === "Agents" ? st.agentsTab : page === "Dashboard" ? st.aspect : opsPage ? (opsTabs[page] || (opsPage.tabs[0] && opsPage.tabs[0].id) || "") : ""),
       hover: (key, label, e) => this.hover(key, label, "", e),
       leave: (key) => this.unhover(key)
     };
@@ -3124,6 +3138,7 @@ export default class PulseLogic extends DCLogic {
       : page === "Work" ? [NAV.workTitle, navLabel("Work"), workSec.label]
       : page === "Activity" ? [NAV.workTitle, navLabel("Activity")]
       : page === "Settings" ? ["Workspace", "Settings"]
+      : opsPage ? ["Operations", opsPage.label].concat(opsPage.tabs.length ? [(opsPage.tabs.find(t => t.id === (opsTabs[page] || opsPage.tabs[0].id)) || opsPage.tabs[0]).label] : [])
       : null;
 
     const DIRS_ORDER = ["People","Organisations","Teams","Locations","Site visits"];
@@ -3156,6 +3171,10 @@ export default class PulseLogic extends DCLogic {
       contextHint = page === "Home" ? "HELIOS · " + openKeys.length + " WAITING"
         : page === "Brief" ? "BRIEF · COMPILED " + BRIEF.compiledAt : "CRM · " + areaLabel.toUpperCase();
       searchHint = page === "Dashboard" ? "Search metrics" : "Search every record you can see";
+    } else if (opsPage){
+      contextNav = [];
+      contextHint = "OPERATIONS · " + opsPage.label.toUpperCase();
+      searchHint = "Search PD records, customers and units";
     } else if (page === "Agents"){
       const onApprovals = st.agentsTab === "approvals";
       contextNav = [];
@@ -3203,6 +3222,10 @@ export default class PulseLogic extends DCLogic {
     const mid = st.w >= 1120;
     return {
       side, crumbs, contextNav, contextHint, searchHint, queueTasks,
+      opsPage: opsPage ? opsPage.page : null,
+      opsTabs: st.opsTab || {},
+      opsTab: opsPage ? (opsTabs[page] || (opsPage.tabs[0] && opsPage.tabs[0].id) || "") : "",
+      setOpsTab: (id) => this.setState(p => ({opsTab: Object.assign({}, p.opsTab || {}, {[page]: id})})),
       isRecords: page === "Records",
       isActivity: page === "Activity",
       act: actModel,

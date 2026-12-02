@@ -1,0 +1,79 @@
+/* Shared Pod Factory styles. Theme tokens only (styles/pulse.css). */
+.pod-page{padding-bottom:72px}
+.pod-dim{margin:0;font-size:12.5px;color:var(--faint)}
+.pod-pd{padding:0;border:0;background:none;font:inherit;font-family:var(--mono);font-size:inherit;color:var(--accent);cursor:pointer;text-decoration:none}
+.pod-pd:hover{text-decoration:underline}
+.pod-intent{display:inline-flex;align-items:center;gap:8px}
+.pod-intent i{position:relative;display:block;width:54px;height:5px;border-radius:999px;background:var(--track);overflow:hidden}
+.pod-intent i b{position:absolute;left:0;top:0;bottom:0;border-radius:inherit}
+.pod-intent em{font-style:normal;font-family:var(--mono);font-size:12px;color:var(--ink);min-width:18px}
+.pod-agent{display:inline-flex;flex:none}
+.pod-progress{display:block;height:6px;border-radius:999px;background:var(--track);overflow:hidden;min-width:60px}
+.pod-progress i{display:block;height:100%;border-radius:inherit;background:var(--accent);transition:width .5s var(--ease)}
+.pod-track{display:inline-flex;gap:3px;align-items:center}
+.pod-track i{width:12px;height:6px;border-radius:3px;background:var(--track)}
+.pod-track i.is-done{background:var(--ok)}
+.pod-track i.is-now{background:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.pod-track i.is-blocked{background:var(--bad);box-shadow:0 0 0 2px var(--bad-soft)}
+.pod-kv{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:12.5px;min-width:0}
+.pod-kv span{color:var(--dim);flex:none}
+.pod-kv b{font-weight:500;color:var(--ink);text-align:right;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod-note{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 14px;border-radius:12px;border:1px solid var(--border);
+  background:var(--surface-2);font-size:13px;color:var(--body)}
+.pod-note b{color:var(--ink);font-weight:600}
+.pod-note.is-warn{background:var(--warn-soft);border-color:transparent}
+.pod-note.is-bad{background:var(--bad-soft);border-color:transparent}
+.pod-note.is-ok{background:var(--ok-soft);border-color:transparent}
+.pod-note.is-accent{background:var(--accent-soft);border-color:var(--accent-line)}
+.pod-photo{position:relative;display:block;overflow:hidden;background:linear-gradient(135deg,var(--surface-2),var(--track));border-radius:14px}
+.pod-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+
+/* record drawer */
+.pod-rd-hero{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px}
+.pod-rd-img{height:150px}
+.pod-rd-facts{display:flex;flex-direction:column;gap:2px}
+.pod-rd-facts>.ui-chip{align-self:flex-start;margin-bottom:6px}
+.pod-life{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;margin:4px 0 2px;padding:0;list-style:none}
+.pod-life li{position:relative;height:6px;border-radius:3px;background:var(--track)}
+.pod-life li.is-done{background:var(--ok)}
+.pod-life li.is-now{background:var(--accent)}
+.pod-life li span{position:absolute;top:10px;left:0;font-size:10px;color:var(--faint);white-space:nowrap;display:none}
+.pod-life li.is-now span{display:block;color:var(--ink);font-weight:600}
+.pod-life{margin-bottom:18px}
+.pod-rd-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pod-rd-grid section,.pod-rd-block{padding:12px 14px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+.pod-rd-grid h4,.pod-rd-block h4{margin:0 0 6px;font-size:12px;font-weight:600;color:var(--dim)}
+.pod-rd-link{margin-top:6px;padding:0;border:0;background:none;font:inherit;font-size:12.5px;color:var(--accent);cursor:pointer}
+.pod-rd-link:hover{text-decoration:underline}
+.pod-check-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:6px 0;font-size:12.5px;color:var(--body)}
+.pod-check-row em{font-style:normal;font-size:11.5px;color:var(--faint);text-align:right;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod-unit-row{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:10px;padding:6px 0;font-size:12.5px}
+.pod-unit-row b{font-family:var(--mono);font-weight:500;font-size:12px;color:var(--ink)}
+.pod-unit-row span,.pod-unit-row em{font-style:normal;color:var(--dim)}
+.pod-rd-thread{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;width:100%;padding:7px 0;border:0;background:none;
+  font:inherit;font-size:13px;color:var(--body);text-align:left;cursor:pointer}
+.pod-rd-thread:hover span{color:var(--ink)}
+.pod-rd-thread em,.pod-act-row em{font-style:normal;font-size:11.5px;color:var(--faint)}
+.pod-act-row{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:12.5px;color:var(--body)}
+@media (max-width:640px){.pod-rd-hero,.pod-rd-grid{grid-template-columns:1fr}}
+
+/* agent recommendation */
+.pod-rec{display:flex;gap:12px;padding:14px 16px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+.pod-rec.is-done{opacity:.72}
+.pod-rec-body{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.pod-rec-body small{font-size:11.5px;color:var(--faint)}
+.pod-rec-body b{font-size:13.5px;font-weight:600;color:var(--ink);line-height:1.35}
+.pod-rec-body p{margin:0;font-size:12.5px;line-height:1.5;color:var(--dim)}
+.pod-rec-body>.ui-chip{align-self:flex-start;margin-top:4px}
+.pod-rec-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+
+/* portal switch */
+.pod-switch{margin:0 0 14px;padding:10px;border:1px solid var(--border);border-radius:16px;background:var(--surface)}
+.pod-switch>small{display:block;margin:0 4px 8px;font-size:11px;color:var(--faint)}
+.pod-switch-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.pod-switch-grid button{height:30px;border:1px solid transparent;border-radius:10px;background:none;font:inherit;font-size:12px;font-weight:500;color:var(--dim);cursor:pointer;
+  transition:background-color .16s var(--ease),color .16s var(--ease)}
+.pod-switch-grid button:hover{background:var(--track);color:var(--ink)}
+.pod-switch-grid button[aria-pressed="true"]{background:var(--pill-bg);color:var(--pill-ink);font-weight:600}
+.pod-brand-logo{width:36px;height:36px;flex:none;border-radius:11px;background:#f6f5f1;display:flex;align-items:center;justify-content:center;overflow:hidden;border:0;padding:0;cursor:pointer}
+.pod-brand-logo img{width:30px;height:auto}

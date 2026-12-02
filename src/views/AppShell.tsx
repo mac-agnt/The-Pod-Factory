@@ -30,6 +30,25 @@ import AgentStudio from "./overlays/AgentStudio";
 import NewRecordDialog from "./overlays/NewRecordDialog";
 import CommandPalette from "./overlays/CommandPalette";
 import BackgroundGallery from "./overlays/BackgroundGallery";
+import { registerNav } from "../pod/nav";
+import { usePod } from "../pod/store";
+import { RecordDrawer } from "../pod/kit";
+import { PortalHost, PortalSwitch } from "../pod/PortalSwitch";
+import PodSales from "../pod/pages/Sales";
+import PodSurveys from "../pod/pages/Surveys";
+import PodInbox from "../pod/pages/Inbox";
+import PodDesign from "../pod/pages/Design";
+import PodFactory from "../pod/pages/Factory";
+import PodInstall from "../pod/pages/Install";
+import PodFinance from "../pod/pages/Finance";
+import PodMarketing from "../pod/pages/Marketing";
+import PodResources from "../pod/pages/Resources";
+import PodIntegrations from "../pod/pages/Integrations";
+
+const OPS_VIEWS: Record<string, (p: { tab: string; setTab: (t: string) => void }) => JSX.Element> = {
+  Sales: PodSales, Surveys: PodSurveys, Inbox: PodInbox, Design: PodDesign, Factory: PodFactory,
+  Install: PodInstall, Finance: PodFinance, Marketing: PodMarketing, Resources: PodResources, Integrations: PodIntegrations,
+};
 
 type Props = { v: any };
 
@@ -70,6 +89,16 @@ function createMenu(v: any): MenuItem[] {
 }
 
 export default function AppShell({ v }: Props) {
+  const pod = usePod();
+  registerNav(v.notify.go, () => v.opsTabs || {});
+  const OpsView = v.opsPage ? OPS_VIEWS[v.opsPage] : null;
+  if (pod.portal !== "management") {
+    return (
+      <div data-theme={v.theme} className="pt-root" style={{ ...v.rootVars, background: "var(--panel,var(--bg))" }}>
+        <PortalHost />
+      </div>
+    );
+  }
   return (
     <>
     <div data-theme={v.theme} style={{"fontFamily":"var(--ui)","position":"relative","display":"flex","height":"100vh","overflow":"hidden","background":"var(--bg)","color":"var(--ink)",...v.rootVars}}>
@@ -78,15 +107,15 @@ export default function AppShell({ v }: Props) {
       </div>
       <nav data-rail-nav="1" style={css(v.railOuter)}>
         <div className={v.railOpen ? "rail-brand" : undefined} style={css(cat(v.railRowStyle, v.railOpen ? "" : "margin-bottom:18px"))}>
-          <button className={cx("ix0", "ix1")} onClick={v.toggleRail} title={v.railLabel} style={{"width":"36px","height":"36px","flex":"none","border":"0","borderRadius":"var(--cta-r,11px)","background":"var(--accent-fill,var(--accent))","color":"var(--on-accent)","boxShadow":"var(--accent-glow,none)","cursor":"pointer","display":"flex","alignItems":"center","justifyContent":"center","fontSize":"13px","fontWeight":"600","padding":"0","transition":"transform .2s var(--ease)"}}>
-            {"K"}
+          <button className={cx("ix0", "ix1", "pod-brand-logo")} onClick={v.toggleRail} title={v.railLabel}>
+            <img src="/pod/logo.png" alt="The Pod Factory" />
           </button>
           <span style={css(v.brandStyle)}>
             <span style={{"display":"block","fontSize":"15px","fontWeight":"600","letterSpacing":"-.3px","color":"var(--ink)"}}>
-              {"Kilbride Group"}
+              {"The Pod Factory"}
             </span>
             <span style={{"display":"block","marginTop":"2px","fontSize":"9px","fontWeight":"500","letterSpacing":".16em","color":"var(--accent)"}}>
-              {"PULSE · OPERATIONS"}
+              {"PULSE · MODULAR HOMES"}
             </span>
           </span>
           {v.railOpen && (
@@ -100,6 +129,7 @@ export default function AppShell({ v }: Props) {
             </>
           )}
         </div>
+        {v.railOpen && <PortalSwitch />}
         <SideNav side={v.side} open={v.railOpen} create={createMenu(v)} onSearch={v.openPalette} />
         <div style={{"flex":"1","minHeight":"10px"}} />
         {v.railOpen && (
@@ -145,10 +175,10 @@ export default function AppShell({ v }: Props) {
               <MeMini />
               <span style={css(v.brandStyle)}>
                 <span style={{"display":"block","fontSize":"14px","fontWeight":"500","color":"var(--ink)"}}>
-                  {"Martin Kilbride"}
+                  {"Richard"}
                 </span>
                 <span style={{"display":"block","marginTop":"2px","fontSize":"12px","color":"var(--faint)"}}>
-                  {"Kilbride Group · Owner"}
+                  {"The Pod Factory · Managing Director"}
                 </span>
               </span>
             </div>
@@ -187,6 +217,7 @@ export default function AppShell({ v }: Props) {
           {v.isAgents && !v.agentsApprovals && !v.agentsOrg && <Agents v={v} />}
           {v.agentsOrg && <OrgChart v={v} />}
           {v.agentsApprovals && <AgentsApprovals v={v} />}
+          {OpsView && <OpsView key={v.opsPage} tab={v.opsTab} setTab={v.setOpsTab} />}
         </div>
       </main>
       {v.showFab && (
@@ -211,6 +242,7 @@ export default function AppShell({ v }: Props) {
       {v.newRec?.open && <NewRecordDialog v={v} />}
       {v.paletteOpen && <CommandPalette v={v} />}
       {v.bgGallery?.open && <BackgroundGallery v={v} />}
+      <RecordDrawer />
     </div>
     </>
   );
