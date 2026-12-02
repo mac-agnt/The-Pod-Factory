@@ -1,5 +1,6 @@
 /* Seed data for Home › Brief, the owner's morning brief. Re-skin per client like data.js.
    The shape is fixed (CLAUDE.md, "Brief"): change the words, never the sections.
+   The Pod Factory, Dunshaughlin. Every name and figure is synthetic demo data (docs/POD_STORY.md).
 
    Text tokens keep the demo reading as this morning, whatever day it is opened:
      {today}   this weekday, e.g. "Tuesday"
@@ -8,25 +9,27 @@
    Sources are keys of BRIEF_SOURCES. Every line names one. */
 
 /* Every tool the brief read this morning and when it last synced. A source may carry `failed`,
-   the reason it did not come through; the demo has none, so the rail reads "Every tool came through". */
+   the reason it did not come through; the demo has none, so the rail reads "Every tool came through".
+   Demo connectors are simulated; "existing" systems stay in place and Pulse only reads them. */
 export const BRIEF_SOURCES = {
-  gmail:    {name:"Gmail", abbr:"GM", tint:"#f07a9d", synced:"06:59"},
-  whatsapp: {name:"WhatsApp", abbr:"WA", tint:"#5fe0a8", synced:"06:52"},
-  phone:    {name:"Phone line", abbr:"PH", tint:"#e6c78a", synced:"06:30"},
-  sage:     {name:"Sage", abbr:"SG", tint:"#6ad0f0", synced:"06:58"},
-  hubspot:  {name:"HubSpot", abbr:"HS", tint:"#f0994b", synced:"06:54"},
-  google:   {name:"Google reviews", abbr:"GO", tint:"#9fb4ff", synced:"06:40"},
-  calendar: {name:"Calendar", abbr:"CA", tint:"#c8b4f0", synced:"07:00"},
-  pulse:    {name:"Pulse", abbr:"PL", tint:"var(--accent)", synced:"07:00"},
-  xero:     {name:"Xero", abbr:"XR", tint:"#8fa6ff", synced:"06:56"}
+  email:      {name:"Email (simulated)", abbr:"EM", tint:"#f07a9d", synced:"06:58"},
+  whatsapp:   {name:"WhatsApp Business (simulated)", abbr:"WA", tint:"#5fe0a8", synced:"06:52"},
+  website:    {name:"Website and estimator (simulated)", abbr:"WB", tint:"#9fb4ff", synced:"06:50"},
+  quote:      {name:"Quotation system (existing)", abbr:"QS", tint:"#f0994b", synced:"06:58"},
+  autocad:    {name:"AutoCAD (simulated)", abbr:"AC", tint:"#e2a08c", synced:"06:40"},
+  revit:      {name:"Revit (simulated)", abbr:"RV", tint:"#6ad0f0", synced:"06:40"},
+  steel:      {name:"Steel cost tracking (existing)", abbr:"ST", tint:"#c8b4f0", synced:"06:10"},
+  attendance: {name:"Attendance system (clock-in only)", abbr:"AT", tint:"#e6c78a", synced:"06:59"},
+  csv:        {name:"Excel and CSV imports (simulated)", abbr:"XL", tint:"#a8e0c0", synced:"06:30"},
+  pulse:      {name:"Pulse", abbr:"PL", tint:"var(--accent)", synced:"07:00"}
 };
 
 export const BRIEF = {
   compiledAt: "07:00",
-  readMins: 6,
+  readMins: 7,
   /* calm | watch | act: the chip beside the date */
-  status: "watch",
-  headline: "Two things need you before lunch: the Munster order and the Ballincollig lease.",
+  status: "act",
+  headline: "Seven completed surveys are awaiting customer responses. Three high-intent buyers have not been contacted in five days. Two buildings cannot enter manufacturing until revised drawings are approved.",
 
   /* Needs you: at most three, the decisions only the owner can make.
      kind: decision | deadline | overdue | risk.
@@ -35,20 +38,24 @@ export const BRIEF = {
      sync ties an item to the rest of Pulse: inbox = an ITEMS key, approval = an Approvals id.
      joined: one fact per tool about the same record. Make one item do this: it is the line that sells. */
   needs: [
-    {id:"po", kind:"decision", title:"Approve PO-4471, €14,280 to Munster Plumbing",
-     why:"€4,280 over your sign-off, so it came to you. Both lines feed {in:2}'s jobs at June prices.",
-     sources:["pulse","sage","gmail"],
-     primary:{label:"Approve", done:"Approved"}, secondary:{label:"View order", open:"a1"},
-     sync:{inbox:"po", approval:"a1"}},
-    {id:"lease", kind:"deadline", title:"Ballincollig lease: renew or walk",
-     why:"Notice closes {in:2}. The depot brings in 38% of counter revenue, and rent is 4.1% of that. The landlord emailed new terms last night.",
-     sources:["pulse","sage","gmail"],
-     primary:{label:"Prep me", ask:"Should we renew the Ballincollig lease?"}, secondary:{label:"Not today", done:"Moved to {in:1}"},
-     sync:{inbox:"task"}},
-    {id:"dunne", kind:"overdue", title:"Dunne & Sons: send the instalment offer",
-     joined:[["sage","Owes €28,410, now 74 days late"], ["pulse","Still ordering every week at the counter"],
-             ["gmail","Two reminders unanswered"], ["phone","Liam rang at 18:42 asking to spread it out"]],
-     primary:{label:"Send offer", done:"Offer sent"}, secondary:{label:"Ask", ask:"What changed on Dunne & Sons?"}}
+    {id:"drawings", kind:"decision", title:"Approve revised drawings for Byrne PF-2621 and O'Sullivan PF-2630",
+     joined:[["quote","Byrne quotation is at rev C (+€6,800, utility room and second bathroom). O'Sullivan is at rev B, no cost change"],
+             ["autocad","Niall's O'Sullivan rev B moves the window for the planning condition, exported two days ago"],
+             ["revit","Byrne rev C sheet set matches the quotation line for line"],
+             ["pulse","Both orders are blocked from release until you approve. Neither home can take a factory slot"]],
+     sources:["quote","autocad","revit","pulse"],
+     primary:{label:"Approve both", done:"Approved"}, secondary:{label:"View drawings", open:"a1"},
+     sync:{inbox:"drawings", approval:"a1"}},
+    {id:"brennan", kind:"overdue", title:"Brennan, Trim: reassign to Laura and send the follow-up",
+     why:"PD-26-2871, Pod 72, €189,500, intent 91. Six days without contact because Seán is on leave. They asked about spring delivery slots and have planning approved.",
+     sources:["website","email","pulse"],
+     primary:{label:"Reassign and send", done:"Reassigned to Laura"}, secondary:{label:"Ask", ask:"Which high-intent buyers have not been contacted this week?"},
+     sync:{inbox:"brennan"}},
+    {id:"doherty", kind:"risk", title:"Doherty, Athboy: installation blocked, due in three working days",
+     why:"PF-2577 is due on site in three working days. Mulligan Groundworks have not signed off the foundation pad and the 30% delivery payment is still outstanding.",
+     sources:["pulse","csv"],
+     primary:{label:"Chase both", done:"Chased"}, secondary:{label:"Ask", ask:"What is blocking the Doherty installation?"},
+     sync:{inbox:"doherty"}}
   ],
 
   /* Everything else that happened, one area each, always in this order:
@@ -61,168 +68,164 @@ export const BRIEF = {
      otherwise initials + tint, otherwise the source's own badge.
      tone: ok | warn | bad | accent | neutral */
   areas: [
-    {id:"inbox", title:"Inbox", tab:"Inbox", sources:["gmail"],
-     summary:"63 emails since 6pm. Six are worth your time and two need a reply today. Pulse filed the rest.",
-     footer:"57 others filed: 31 newsletters and promotions, 14 supplier updates and 12 internal threads.",
+    {id:"inbox", title:"Enquiries and email", tab:"Inbox", sources:["email","website"],
+     summary:"21 new enquiries since 6pm from the website, email and WhatsApp. The Sales Agent scored them all; four are worth a call today and one is a duplicate.",
+     footer:"17 others scored and filed: 9 Pod 45 price questions, 5 brochure requests and 3 supplier emails.",
      items:[
-       {id:"e-hegarty", who:"Brian Hegarty", org:"Hegarty Property", person:"brian", at:"21:12", tag:["Needs reply","warn"],
-        title:"Ballincollig lease: renewal terms",
-        text:"Offers two more years at the same rent if you sign before the notice closes on {in:2}, and wants a call this week to agree it.",
-        note:"This is the lease decision at the top. Pulse put the new terms on the lease record.",
-        action:{label:"Draft reply", done:"Reply drafted"}, source:"gmail"},
-       {id:"e-casey", who:"Dermot Casey", org:"Casey Builders", person:"dermot", at:"19:46", tag:["Needs reply","warn"],
-        title:"Can {in:2}'s delivery move a day?",
-        text:"Phase two isn't ready for the copper, so he is asking to take {in:2}'s delivery at 8am the next morning instead.",
-        note:"Pulse checked the board: Van 02 has room that morning. A yes is drafted.",
-        action:{label:"Send yes", done:"Yes sent"}, source:"gmail"},
-       {id:"e-oriain", who:"Paul Ó Riain", org:"Ó Riain, Glanmire", initials:"PR", tint:"#a8e0c0", at:"18:40", tag:["Complaint","bad"],
-        title:"New boiler is knocking",
-        text:"The boiler Séamus swapped two weeks ago knocks when the heating comes on. He'd like someone out before the weekend.",
-        note:"Second callback on this site this quarter. Séamus is free {in:2} morning.",
-        action:{label:"Book Séamus", done:"Séamus booked"}, source:"gmail"},
-       {id:"e-fitz", who:"Máire Fitzgerald", org:"Fitzgerald Heating", initials:"MF", tint:"#e6c78a", at:"18:22", tag:["Decide","warn"],
-        title:"Credit limit for a school contract",
-        text:"Wants their limit raised from €10,000 to €15,000 to take on a school heating job in Midleton.",
-        note:"They are 63 days on €9,240 right now. Credit Control would wait until that clears.",
-        action:{label:"Ask Pulse", ask:"Should we raise Fitzgerald Heating's credit limit?"}, source:"gmail"},
-       {id:"e-munster", who:"Cathal Moore", org:"Munster Plumbing", initials:"CM", tint:"#c8b4f0", at:"18:05", tag:["FYI","neutral"],
-        title:"PO-4471 pricing confirmed",
-        text:"Confirms the June prices hold to the end of the month and the order ships the day you approve it.",
-        note:"That is the order waiting at the top of this brief.",
-        action:{label:"View order", open:"a1"}, source:"gmail"},
-       {id:"e-revenue", who:"Revenue", org:"revenue.ie", initials:"RV", tint:"#9fd6f0", at:"06:12", tag:["FYI","neutral"],
-        title:"VAT return received",
-        text:"The return Aoife filed on Friday is processed. Nothing more to pay.", source:"gmail"}
+       {id:"e-dup", who:"Siobhan Brennan", org:"Website estimator", initials:"SB", tint:"#9fb4ff", at:"21:40", tag:["Duplicate","neutral"],
+        title:"A second enquiry from the Brennans",
+        text:"Siobhan filled in the budget estimator again and asked about spring delivery. It came in as a new enquiry.",
+        note:"Same phone and Eircode as PD-26-2871, so the Sales Agent held it for merging instead of opening a new PD number. That is the Brennan follow-up at the top.",
+        action:{label:"Merge", done:"Merged into PD-26-2871"}, source:"website"},
+       {id:"e-hazel", who:"Hazel Duffy", org:"Website estimator", initials:"HD", tint:"#c8b4f0", at:"08:05", tag:["High intent","accent"],
+        title:"Pod 72 with planning approved, budget €180k to €200k",
+        text:"Used the estimator three times, picked the Pod 72 three bed and uploaded her planning grant.",
+        note:"Scored 84. Laura has a showroom slot {in:1} morning; a reply offering it is drafted.",
+        action:{label:"Send reply", done:"Reply sent"}, source:"website"},
+       {id:"e-oisin", who:"Oisín Keogh", org:"Contact form", initials:"OK", tint:"#e6c78a", at:"21:40", tag:["Needs reply","warn"],
+        title:"Can a 3-4 bed House go on a sloping site?",
+        text:"Sloping site outside Enfield, wants to know if a survey can tell him before he pays for planning drawings.",
+        note:"Ciarán has survey slots next week. The Sales Agent drafted a reply that books one and does not quote a price.",
+        action:{label:"Send reply", done:"Reply sent"}, source:"email"},
+       {id:"e-mfc", who:"MFC", org:"Steel supplier", initials:"MF", tint:"#e2a08c", at:"18:12", tag:["FYI","neutral"],
+        title:"New section price list from 1st of the month",
+        text:"MFC sent the updated steel section prices. The Commercial Agent read it into steel cost tracking overnight.",
+        note:"That is the +6.2% under Money.", source:"email"}
      ]},
 
-    {id:"messages", title:"Messages and calls", tab:"Messages", sources:["whatsapp","phone"],
-     summary:"A voicemail and three WhatsApps since you left. Liam Dunne wants to talk about paying in instalments.",
+    {id:"messages", title:"Messages and customers waiting", tab:"Messages", sources:["whatsapp","email"],
+     summary:"Three customers are waiting on you. One wants a €2,000 change before release, one has asked twice for photos, and one has heard nothing for nine days.",
      items:[
-       {id:"c-dunne", who:"Liam Dunne", org:"Dunne & Sons", initials:"LD", tint:"#e2a08c", at:"18:42", tag:["Voicemail","accent"],
-        title:"Voicemail, 48 seconds",
-        text:"“Martin, it's Liam. I know we're behind. Can we talk about spreading it over a couple of months? Ring me back.”",
-        note:"Fits the instalment offer at the top. Send it first, then call him.",
-        action:{label:"Call back", done:"Called back"}, source:"phone"},
-       {id:"c-mckenna", who:"Ger McKenna", org:"McKenna Transport", initials:"GM", tint:"#9fd6f0", at:"20:31", tag:["Needs reply","warn"],
-        title:"Asking for 30-day terms",
-        text:"Got the quote for the fleet depot fit-out and asks whether you can do 30-day terms on it.",
-        note:"New account. Credit Control suggests 14 days until the first two invoices are paid.",
-        action:{label:"Draft reply", done:"Reply drafted"}, source:"whatsapp"},
-       {id:"c-tom", who:"Tom Walsh", org:"Yard group", person:"tom", at:"22:14", tag:["FYI","neutral"],
-        title:"Van 04 is off until {in:3}",
-        text:"The garage is waiting on a part. He has doubled up Séamus and Kev on the Glanmire run so nothing drops.",
-        note:"Seven of the eleven late jobs are on Van 04's routes.", source:"whatsapp"},
-       {id:"c-niamh", who:"Niamh Cronin", org:"Counter group", person:"niamh", at:"06:51", tag:["FYI","neutral"],
-        title:"Two credit calls passed to Aoife",
-        text:"Two trade customers asked for more credit at the counter yesterday. The counter assistant won't make that call, so she handed them up.",
-        source:"whatsapp"}
+       {id:"c-kavanagh", who:"Aoife Kavanagh", org:"Ratoath, PF-2614", initials:"AK", tint:"#e2a08c", at:"Yesterday", tag:["Variation","accent"],
+        title:"Second patio door and two external sockets",
+        text:"Asked on WhatsApp to add a 1.8 m sliding door to bedroom 1 and two weatherproof sockets on the deck. Priced at €2,000 as variation two.",
+        note:"PF-2614 is not released yet, so this needs quotation rev C and a matching drawing rev C before anything goes to the factory. The Design Controller has release on hold.",
+        action:{label:"Open variation", done:"Opened"}, source:"whatsapp"},
+       {id:"c-noreen", who:"Noreen Fitzgerald", org:"Kells, PF-2609", initials:"NF", tint:"#a8e0c0", at:"Yesterday", tag:["Asked twice","warn"],
+        title:"When will she see photos of her home",
+        text:"Second message this week asking for photos. Nine days since her last update, and her home is at electrical and plumbing today.",
+        note:"The Customer Success Agent drafted an update with two approved progress photos. It waits for Emma's or your yes.",
+        action:{label:"Approve update", done:"Update approved"}, source:"whatsapp"},
+       {id:"c-silence", who:"Customer Success Agent", at:"06:50", tag:["9 days","warn"],
+        title:"Four paid-up customers with no update in over seven days",
+        text:"Fitzgerald is the longest at nine days. The other three are in the factory queue waiting on a slot.",
+        note:"Portal updates are drafted for each one. Nothing goes out without a person approving it.", source:"pulse"},
+       {id:"c-barry", who:"Barry Coffey", org:"WhatsApp", initials:"BC", tint:"#9fd6f0", at:"07:48", tag:["New chat","neutral"],
+        title:"Asking about a Pod 22 for his mother",
+        text:"Sent two photos of the back garden. Linked to the enquiry inbox as a new lead.", source:"whatsapp"}
      ]},
 
-    {id:"money", title:"Money", tab:"Money", sources:["sage","xero"],
-     summary:"€7,300 came in overnight from two customers and 148 invoices posted to Xero. Debt over 60 days is up, and nearly all of it is Dunne & Sons.",
+    {id:"money", title:"Money and margin", tab:"Money", sources:["steel","quote","csv"],
+     summary:"Steel sections are up 6.2% on the last MFC price list, which touches nine orders not yet framed. Margin on PF-2588 drops from 24.1% to 21.9%.",
      numbers:[
-       {label:"Cash collected", value:"€368k", delta:"+4%", tone:"up", note:"on a normal month", source:"sage",
-        spark:[.5,.56,.5,.62,.58,.68,.66,.74,.8]},
-       {label:"Overdue debt", value:"€41.2k", delta:"+€8.4k", tone:"down", note:"nearly all Dunne & Sons", source:"sage",
-        spark:[.3,.34,.4,.38,.46,.5,.6,.7,.84]}
+       {label:"Steel section prices", value:"+6.2%", delta:"9 orders", tone:"down", note:"not yet framed", source:"steel",
+        spark:[.3,.32,.34,.33,.38,.4,.44,.5,.78]},
+       {label:"Deposits this month", value:"€1.21m", delta:"+3 homes", tone:"up", note:"50% on order", source:"csv",
+        spark:[.4,.46,.42,.5,.56,.52,.62,.68,.8]}
      ],
      items:[
-       {id:"m-casey", who:"Casey Builders", at:"23:10", tag:["Paid","ok"],
-        title:"Paid €6,120 against INV-10388",
-        text:"Matched to the invoice and cleared. They pay in 12 days on average now, the best on the ledger.", source:"sage"},
-       {id:"m-glanmire", who:"Glanmire Mechanical", at:"06:30", tag:["Paid","ok"],
-        title:"Paid €1,180, on time",
-        text:"Their account is clear again.", source:"sage"},
-       {id:"m-riverside", who:"Riverside Developments", at:"Yesterday", tag:["Chased","neutral"],
-        title:"€3,560 is now 61 days old",
-        text:"Credit Control sent the second reminder yesterday. They accepted a new quote last night, so a friendly call should do it.",
-        action:{label:"Who owes us", ask:"Who owes us money?"}, source:"sage"},
-       {id:"m-xero", who:"Xero", at:"02:14", tag:["Posted","ok"],
-        title:"148 invoices posted overnight",
-        text:"Every invoice raised yesterday is in Xero, and the ledger matches Pulse line for line.",
-        note:"Ops Watchdog renewed the connection at 02:14, before its token lapsed. Nothing queued.",
-        source:"xero"}
+       {id:"m-steel", who:"Commercial Agent", at:"06:10", tag:["Cost change","bad"],
+        title:"Steel up 6.2% across nine unframed orders",
+        text:"The new MFC section prices landed overnight. The nine orders not yet at steel framing carry the old price in their quotations.",
+        note:"New quotations should use the new list. The Commercial Agent listed the nine orders and the margin each one loses.",
+        action:{label:"Show the nine", ask:"Which orders are affected by the steel price rise?"}, source:"steel"},
+       {id:"m-2588", who:"McCormack, Dunboyne", org:"PF-2588", initials:"MC", tint:"#f0c48a", at:"06:15", tag:["Margin","warn"],
+        title:"PF-2588 margin falls from 24.1% to 21.9%",
+        text:"3-4 bed House, €244,700, three modules. The steel rise plus the cladding change add €5,240 of material variance.",
+        note:"Still above the 20% floor. Worth a look before the next quotation for a three-module House.", source:"quote"},
+       {id:"m-deposits", who:"Deposits", at:"Overnight", tag:["Paid","ok"],
+        title:"Two 50% deposits cleared",
+        text:"Both matched to their PD records and the orders moved to design. Gráinne confirmed them on the bank import.", source:"csv"},
+       {id:"m-expected", who:"Expected this week", at:"This week", tag:["Due","neutral"],
+        title:"€161,400 in stage payments due",
+        text:"Three stage payments fall due this week, including the 30% delivery payment on Doherty PF-2577.",
+        note:"The Doherty payment is one of the two things blocking that installation.", source:"csv"}
      ]},
 
-    {id:"customers", title:"Customers and sales", tab:"Customers", sources:["hubspot","google","pulse"],
-     summary:"Best month for enquiries this year. A new fleet customer came in overnight, one quote was won and one is about to lapse.",
+    {id:"customers", title:"Sales and surveys", tab:"Customers", sources:["website","quote","pulse"],
+     summary:"Seven completed surveys are waiting on customer responses, taking 7 to 10 days today against a target of 2. Three high-intent buyers have gone five days or more without contact.",
      numbers:[
-       {label:"Enquiries", value:"184", delta:"Best this year", tone:"up", note:"mostly referrals", source:"hubspot",
-        spark:[.3,.4,.36,.5,.46,.6,.58,.7,.86]},
-       {label:"Quotes won", value:"41%", delta:"−3pt", tone:"down", note:"bigger quotes are slower to close", source:"hubspot",
-        spark:[.7,.66,.7,.6,.62,.55,.58,.5,.48]}
+       {label:"Surveys awaiting response", value:"7", delta:"7 to 10 days", tone:"down", note:"target is 2 days", source:"pulse",
+        spark:[.3,.36,.4,.44,.5,.56,.6,.7,.84]},
+       {label:"Enquiries this week", value:"104", delta:"+6", tone:"up", note:"on a normal week", source:"website",
+        spark:[.5,.56,.52,.6,.58,.62,.66,.7,.76]}
      ],
      items:[
-       {id:"s-mckenna", who:"McKenna Transport", at:"20:02", tag:["New lead","accent"],
-        title:"Fleet depot fit-out, Little Island",
-        text:"Web enquiry for heating and plumbing in a new 14-van depot. Sales Agent scored it 82 out of 100 and replied within four minutes.",
-        note:"Their WhatsApp about terms is under Messages.",
-        action:{label:"Book a call", done:"Call booked"}, source:"hubspot"},
-       {id:"s-riverside", who:"Riverside Developments", at:"21:30", tag:["Won","ok"],
-        title:"Accepted the block C quote, €18,240",
-        text:"Tom's quote went out on Monday and was accepted by email last night. Pulse opened the job and booked the survey.", source:"hubspot"},
-       {id:"s-kelleher", who:"Kelleher, Cobh", at:"Ends {in:2}", tag:["Expiring","warn"],
-        title:"Bathroom refit quote, €4,950",
-        text:"Two follow-ups and no reply. The quote lapses on {in:2} and the prices go with it.",
-        note:"A short note from you lands better than a third reminder.",
-        action:{label:"Send nudge", done:"Nudge sent"}, source:"hubspot"},
-       {id:"s-casey", who:"Casey Builders", at:"21:41", tag:["Signed","ok"],
-        title:"Phase two variation signed, €2,400",
-        text:"Dermot signed the variation for the extra radiators in Pulse. It is filed against the job and the framework.", source:"pulse"},
-       {id:"s-review", who:"Siobhán K.", at:"20:47", tag:["5 stars","ok"],
-        title:"New Google review",
-        text:"“Séamus was in and out in an hour and left the place spotless. Will be using Kilbride again.”",
-        action:{label:"Reply", done:"Reply posted"}, source:"google"}
-     ]},
-
-    {id:"operations", title:"Jobs and operations", tab:"Jobs", sources:["pulse","calendar"],
-     summary:"Eleven jobs are late, mostly on Van 04's routes. Today's board is covered, with no slack if anyone calls in sick.",
-     numbers:[
-       {label:"Late jobs", value:"11", delta:"7 at Ballincollig", tone:"down", note:"since Van 04 went off the road", source:"pulse",
-        spark:[.3,.36,.3,.44,.4,.5,.56,.7,.85]},
-       {label:"Jobs completed", value:"126", delta:"+4", tone:"up", note:"last 30 days", source:"pulse",
-        spark:[.5,.6,.5,.66,.6,.7,.66,.76,.84]}
-     ],
-     items:[
-       {id:"o-board", who:"Today's board", at:"07:00", tag:["9 jobs","neutral"],
-        title:"Nine jobs, two crews doubled",
-        text:"With Van 04 off the road, Tom has paired crews on the Glanmire and Douglas runs. Everything is covered.", source:"pulse"},
-       {id:"o-visit", who:"Depot check", at:"{in:2} 09:00", tag:["Assigned","ok"],
-        title:"Séamus has {in:2}'s depot check",
-        text:"Visit Scout assigned him overnight. He is the only installer free that morning.",
-        action:{label:"Confirm", done:"Confirmed"}, sync:{inbox:"visit"}, source:"pulse"},
-       {id:"o-stock", who:"Stock Watch", at:"06:45", tag:["Low stock","warn"],
-        title:"Two lines below reorder point",
-        text:"22mm copper tube and compression elbows run short before {in:2}'s jobs.",
-        note:"PO-4471 covers both the moment you approve it.",
-        action:{label:"View order", open:"a1"}, source:"pulse"},
-       {id:"o-cert", who:"Certificates", at:"Yesterday", tag:["Booked","ok"],
-        title:"Séamus's gas safe renewal is booked",
-        text:"His registration runs to 14 November. The sixty-day reminder went out and the renewal is in the diary this week.",
+       {id:"s-surveys", who:"Survey Coordinator", at:"06:40", tag:["7 waiting","warn"],
+        title:"Seven completed surveys with no customer response",
+        text:"Each one has a drafted summary and next step. Gilsenan's is the oldest drafted.",
+        note:"The Survey Coordinator can send all seven chasers once you or Emma approve the wording.",
+        action:{label:"Review chasers", ask:"Which completed surveys are waiting on a customer response?"}, source:"pulse"},
+       {id:"s-tierney", who:"Róisín Tierney", org:"Mullingar, PD-26-2855", initials:"RT", tint:"#c8b4f0", at:"Yesterday", tag:["Questions","accent"],
+        title:"Questions on her quotation, €181,200",
+        text:"Asked what the price includes for groundworks and the ESB connection. Seven days since anyone replied.",
+        note:"She is one of the three high-intent buyers. Laura has her in the showroom today at 11:30; the answers are in her quotation lines.",
+        action:{label:"Draft answers", done:"Answers drafted"}, source:"quote"},
+       {id:"s-gilsenan", who:"Pádraig Gilsenan", org:"Cavan, PD-26-2862", initials:"PG", tint:"#e6c78a", at:"5 days ago", tag:["High intent","accent"],
+        title:"€229,800 House, five days quiet",
+        text:"Ciarán surveyed the site five days ago. The findings are drafted but nobody has sent them or called him since.",
+        note:"Third of the three high-intent buyers. Laura has a call with him at 16:00 today to walk through the findings.", source:"pulse"},
+       {id:"s-lynch", who:"Gerard and Ciara Lynch", org:"Navan, PD-26-2790", initials:"GL", tint:"#a8e0c0", at:"Today 10:30", tag:["Survey today","ok"],
+        title:"Ciarán surveys the Lynch site this morning",
+        text:"Pod 52 for Gerard's mother, level access matters. Submitting the survey on the tablet opens the office task, the crane check and the customer email draft.",
         source:"pulse"}
+     ]},
+
+    {id:"operations", title:"Factory and installs", tab:"Factory", sources:["pulse","attendance","autocad"],
+     summary:"Walls and roof is over capacity this week, so PF-2588 module B is held. Electrical and plumbing is on PF-U-2609-A today. Doherty is due on site in three working days and is blocked.",
+     numbers:[
+       {label:"Walls and roof load", value:"4 of 3", delta:"1 over", tone:"down", note:"modules this week", source:"pulse",
+        spark:[.5,.56,.6,.62,.7,.74,.8,.9,1]},
+       {label:"Clocked in", value:"31 of 34", delta:"1 on leave", tone:"up", note:"attendance, clock-in only", source:"attendance",
+        spark:[.8,.84,.82,.86,.9,.88,.86,.9,.92]}
+     ],
+     items:[
+       {id:"o-capacity", who:"Manufacturing Agent", at:"06:55", tag:["Over capacity","bad"],
+        title:"PF-2588 module B held at walls and roof",
+        text:"Four modules need the station this week and Jonas's crew can take three. Module B of the McCormack House is held.",
+        note:"Moving two finishing operatives across on {in:1} keeps the McCormack delivery date. Paddy has to say yes.",
+        action:{label:"Ask Paddy", done:"Sent to Paddy"}, source:"pulse"},
+       {id:"o-2609", who:"Kevin Dunne", org:"Electrical and plumbing", person:"kevin", at:"07:20", tag:["In progress","ok"],
+        title:"PF-U-2609-A at electrical and plumbing",
+        text:"Noreen Fitzgerald's module A started at 07:20 and is due off the station by 15:00.",
+        note:"When Kevin scans it complete, the insulation handover and Noreen's update are queued for approval.", source:"pulse"},
+       {id:"o-doherty", who:"Dermot Hughes", org:"Installation", person:"dermot", at:"3 working days", tag:["Blocked","warn"],
+        title:"Doherty install waiting on two checks",
+        text:"Crane booked with Hennessy, lane closure notified. Foundation pad sign-off from Mulligan Groundworks and the 30% payment are still open.",
+        note:"That is the third thing at the top of this brief.", source:"pulse"},
+       {id:"o-drawings", who:"Niall Brady", org:"Design", person:"niall", at:"Two days ago", tag:["Waiting on you","accent"],
+        title:"Two drawing sets ready for approval",
+        text:"Byrne rev C and O'Sullivan rev B are exported and match their quotations.", source:"autocad"},
+       {id:"o-line", who:"Swedish line", org:"Proposed", initials:"SE", tint:"#9fd6f0", at:"{in:1} 10:00", tag:["Proposed","neutral"],
+        title:"Supplier call on the new manufacturing line",
+        text:"The station names in Pulse are proposed demo stages, not confirmed details of the line. The call is to agree what the line's control system can send.",
+        note:"The commissioning plan is in Canvas for Paddy and Niall to add to.", source:"pulse"}
      ]}
   ],
 
   /* who = a person key in calendarData.js (CAL_PEOPLE). state: in | free | out | stretched */
   team: {
-    summary: "12 of 14 in. Timesheets: 9 of 12 filed.",
+    summary: "31 of 34 clocked in. Seán is on leave all week.",
     people: [
-      {who:"tom", state:"stretched", note:"Running the yard two vans down."},
-      {who:"seamus", state:"free", note:"Only installer free {in:2} morning."},
-      {who:"aoife", state:"in", note:"Closing the month. Waiting on Dunne."},
-      {who:"niamh", state:"in", note:"On the counter. Two credit calls handed up."}
+      {who:"laura", state:"stretched", note:"Covering Seán's buyers and two showroom visits today."},
+      {who:"ciaran", state:"in", note:"On site in Navan for the Lynch survey from 10:30."},
+      {who:"niall", state:"free", note:"Two drawing sets waiting on you. Free after lunch for Kavanagh rev C."},
+      {who:"paddy", state:"stretched", note:"Walls and roof one module over. Needs a yes on moving two operatives."},
+      {who:"sean", state:"out", note:"On leave until Monday. His buyers are with Laura."}
     ]
   },
 
   /* Agents overnight: id = an agent in AGENT_DEFS (data.js), mins = work it saved */
   agents: [
-    {id:"credit", did:"Drafted three chases and sent none. They wait for your yes.", mins:40},
-    {id:"ops", did:"Renewed the Xero connection at 02:14, before its token lapsed. 148 invoices posted.", mins:25},
-    {id:"stock", did:"Raised two order lines for {in:2}'s jobs. That is PO-4471.", mins:30},
-    {id:"visits", did:"Put Séamus on {in:2}'s depot check.", mins:15}
+    {id:"sales", did:"Scored 21 enquiries, held one duplicate for merging and flagged Brennan, Tierney and Gilsenan as quiet.", mins:55},
+    {id:"survey", did:"Read four completed surveys and drafted chasers for the seven waiting on customers.", mins:40},
+    {id:"design", did:"Checked 14 quotations against their drawings. Held release on Kavanagh PF-2614 until rev C matches.", mins:35},
+    {id:"factory", did:"Found walls and roof one module over and worked out the move that keeps McCormack on time.", mins:25},
+    {id:"commercial", did:"Read the new steel prices and recalculated margin on the nine orders not yet framed.", mins:30},
+    {id:"success", did:"Drafted Noreen Fitzgerald's update with two progress photos, and three more for quiet customers.", mins:30}
   ],
 
-  clear: ["backups", "payroll", "VAT", "insurance cover", "every connection"],
+  clear: ["every PD record synced", "the quotation system", "attendance", "the backup", "every connection"],
 
   /* The voice note. Written for the ear: numbers the way people say them.
      target = a needs id, an area id, or headline | coming | agents | clear.
@@ -231,18 +234,18 @@ export const BRIEF = {
     lang: ["en-IE", "en-GB", "en-AU", "en-US"],
     rate: 1,
     script: [
-      {target:"headline", text:"Good morning {owner}. Here's your brief for {today}. Two things need you before lunch: the Munster order, and the Ballincollig lease."},
-      {target:"po", text:"First, the Munster purchase order. Fourteen thousand, two hundred and eighty euro. That's about four thousand over your sign-off, so it came to you. It covers {in:2}'s jobs at June prices."},
-      {target:"lease", text:"Second, Ballincollig. The lease notice closes {in:2}. That depot brings in thirty-eight percent of counter revenue, and the rent is about four percent of that. The landlord emailed new terms last night."},
-      {target:"dunne", text:"Then Dunne and Sons. They owe twenty-eight thousand, seventy-four days late, but they're still ordering every week. Liam rang last night asking to spread it out, so the instalment offer is drafted and waiting on you."},
-      {target:"inbox", text:"Your inbox. Sixty-three emails came in overnight, and six are worth your time. Brian Hegarty is offering two more years on the lease at the same rent. Dermot wants {in:2}'s delivery moved by a day, and there's room on Van Two. And a customer in Glanmire says the new boiler is knocking. The rest is filed."},
-      {target:"messages", text:"On messages. Liam Dunne left that voicemail. McKenna Transport want thirty-day terms on their quote. And Tom has doubled up the crews while Van Four is off the road."},
-      {target:"money", text:"On money. Seven thousand three hundred came in overnight, most of it from Casey Builders. Cash collected is up four percent on a normal month. Overdue debt is up eight thousand, nearly all Dunne. And a hundred and forty-eight invoices posted to Xero overnight."},
-      {target:"customers", text:"On customers. Enquiries had their best month this year. McKenna Transport came in overnight and scored eighty-two out of a hundred. Riverside accepted the block C quote. And the Kelleher quote in Cobh runs out {in:2} with no reply."},
-      {target:"operations", text:"On jobs. Eleven are running late, seven of them at Ballincollig since Van Four went off the road. Séamus has the depot check, and the stock order is ready once you approve Munster."},
+      {target:"headline", text:"Morning {owner}. Here's your brief for {today}. Seven finished surveys are waiting on customers. Three keen buyers haven't heard from us in five days. And two homes can't go into the factory until you approve their drawings."},
+      {target:"drawings", text:"First, the drawings. The Byrnes in Slane are at revision C and Deirdre O'Sullivan in Clonee is at revision B. Both match their quotations, and both orders are stuck until you sign them off."},
+      {target:"brennan", text:"Second, the Brennans in Trim. A Pod 72 at about a hundred and ninety thousand, with planning approved. Nobody has called them in six days because Seán is on leave. Pass them to Laura and the follow-up goes today."},
+      {target:"doherty", text:"Third, the Dohertys in Athboy. Their home is due on site in three working days, but the foundation pad isn't signed off and the thirty percent delivery payment hasn't come in."},
+      {target:"inbox", text:"Your inbox. Twenty-one new enquiries came in overnight and four are worth a call. One is the Brennans again through the estimator, so that's held for merging. Hazel Duffy has planning for a Pod 72 and a reply is ready."},
+      {target:"messages", text:"On messages. Aoife Kavanagh wants a second patio door and two outside sockets, two thousand euro, so that needs new drawings before release. Noreen Fitzgerald has asked twice for photos, and an update is ready for your yes."},
+      {target:"money", text:"On money. Steel is up six point two percent on the last MFC price list. That touches nine orders not framed yet, and the McCormack margin drops from twenty-four to about twenty-two percent."},
+      {target:"customers", text:"On sales. Seven surveys are waiting on customers, taking seven to ten days when the target is two. Róisín Tierney has questions on her quotation and she's in the showroom at half eleven."},
+      {target:"operations", text:"In the factory. Walls and roof is one module over this week, so the McCormack module B is held. Kevin has Noreen's module on electrics and plumbing today."},
       {target:"coming", text:"{coming}"},
-      {target:"agents", text:"While you slept, the agents put in close to two hours of work. Three chases drafted, the Xero connection renewed before it lapsed, the stock order raised, and Séamus booked for the depot check."},
-      {target:"clear", text:"Everything else checked out: backups, payroll, VAT, insurance and every connection. That's you sorted, {owner}."}
+      {target:"agents", text:"Overnight the six agents put in about three and a half hours of work. Enquiries scored, survey chasers drafted, drawings checked, capacity planned, steel costs recalculated, and customer updates written."},
+      {target:"clear", text:"Everything else checked out: the PD records, the quotation system, attendance, the backup and every connection. That's you, {owner}."}
     ]
   }
 };

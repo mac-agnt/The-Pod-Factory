@@ -41,9 +41,9 @@ const WHERE = RAW.SIGN_WHERE as unknown as string;
 const SEEDS = RAW.SIGN_ENVELOPES as unknown as SeedEnv[];
 
 export const K = { envs: "sign:envelopes", open: "sign:open", filter: "sign:filter", toast: "sign:toast", mySig: "sign:signature" } as const;
-export const CASEY = "env-casey";
+export const CASEY = "env-kavanagh";
 const DONE = "Completed. Signed copy filed in Canvas › Signed documents";
-const MESSAGE = "Hi, please review and sign where marked. Any questions, ring me on 021 435 2210. Martin";
+const MESSAGE = "Hi, please review and sign where marked. Any questions, ring me on 046 902 6911. Richard";
 
 /* ── time ─────────────────────────────────────────────── */
 export const MIN = 60000;
@@ -337,8 +337,8 @@ export function addSigner(id: string, name: string, email: string): string {
     let fields = e.fields;
     /* On a document with a signature block, drop the signer's fields into their column. */
     if (e.doc.kind === "seed" && DOCS[e.doc.key]) {
-      const us = Math.max(0, DOCS[e.doc.key].sides.findIndex((x) => /Kilbride/i.test(x)));
-      const party = /@kilbridegroup\.ie$/i.test(email) ? us : 1 - us;
+      const us = Math.max(0, DOCS[e.doc.key].sides.findIndex((x) => /Pod Factory/i.test(x)));
+      const party = /@thepodfactory\.ie$/i.test(email) ? us : 1 - us;
       if (!e.signers.some((x) => x.party === party)) {
         s = { ...s, party };
         fields = [...fields, ...blockFields(sid, party)];

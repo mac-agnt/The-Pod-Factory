@@ -232,8 +232,9 @@ export function buildSeed(): Omit<PodState, "portal" | "portalLead"> {
     const m = pickModel();
     const early = ["enquiry", "qualified", "nurture", "lost"].includes(st);
     const created = -Math.floor(early ? r() * 60 : 20 + r() * 160);
-    const last = Math.max(created, -Math.floor(r() * (st === "nurture" ? 40 : 9)));
     const intent = Math.round(st === "lost" ? 10 + r() * 20 : st === "nurture" ? 25 + r() * 30 : early ? 30 + r() * 55 : 60 + r() * 38);
+    // Only the three story buyers have gone quiet: everyone else above 80 was spoken to this week.
+    const last = Math.max(created, -Math.floor(r() * (st === "nurture" ? 40 : intent >= 80 ? 5 : 9)));
     const id = "PD-26-" + (pd += 1 + Math.floor(r() * 3));
     const camp = camps[Math.floor(r() * camps.length)];
     const lead: Lead = {
@@ -253,6 +254,11 @@ export function buildSeed(): Omit<PodState, "portal" | "portalLead"> {
     if (st === "nurture") lead.nurture = { sequence: ["Planning in progress", "Saving for deposit", "Next year build"][Math.floor(r() * 3)], step: 1 + Math.floor(r() * 5), of: 6, nextSend: dayISO(1 + Math.floor(r() * 20)) };
     if (st === "enquiry" && !lead.owner) lead.nextAction = "Assign an owner";
     leads.push(lead);
+  }
+  // One accepted quotation whose deposit hasn't arrived: the Commercial agent's story.
+  const depLead = leads.find((l) => l.stage === "quoted" && l.id > "PD-26-2900" && l.sqm >= 61);
+  if (depLead && !leads.some((l, i) => i > 9 && l.stage === "deposit")) {
+    Object.assign(depLead, { stage: "deposit", intent: 90, nextAction: "Chase 50% deposit", nextDue: dayISO(-2), lastContact: dayISO(-3) });
   }
   // A known duplicate: same couple enquired twice on different channels.
   const dupCust = cust("c-dup", "Siobhán", "Brennan", 0, r, { name: "Siobhan Brennan" });
@@ -276,7 +282,7 @@ export function buildSeed(): Omit<PodState, "portal" | "portalLead"> {
   const prepShow = () => [{ label: "Pull PD record and estimator result", done: true }, { label: "Print floor plan for chosen model", done: false }, { label: "Finance options sheet", done: false }];
   const prepSurvey = () => [{ label: "Planning map and site photos reviewed", done: true }, { label: "Crane route checked on map", done: false }, { label: "Customer reminded by WhatsApp", done: true }];
   apps.push({ id: "ap-lynch", kind: "survey", leadId: "PD-26-2790", date: dayISO(0), time: "10:30", host: "s-ciaran", status: "confirmed", prep: prepSurvey() });
-  const surveyLeads = leads.filter((l) => l.stage === "survey" && !l.id.startsWith("PD-26-27") && l.id !== "PD-26-2862").slice(0, 12);
+  const surveyLeads = leads.filter((l) => l.stage === "survey" && !["PD-26-2790", "PD-26-2862"].includes(l.id)).slice(0, 9);
   const showLeads = leads.filter((l) => l.stage === "showroom" || l.stage === "qualified").slice(0, 16);
   const showHosts = ["s-laura", "s-sean", "s-richard", "s-laura"];
   showLeads.forEach((l, i) => {
@@ -284,7 +290,8 @@ export function buildSeed(): Omit<PodState, "portal" | "portalLead"> {
     apps.push({ id: "ap-s" + i, kind: "showroom", leadId: l.id, date: dayISO(d), time: ["10:00", "11:30", "14:00", "15:30", "17:30"][i % 5], host: showHosts[i % 4] === "s-sean" ? "s-laura" : showHosts[i % 4], status: d < 0 ? (i % 5 === 0 ? "no_show" : "done") : i % 3 === 0 ? "booked" : "confirmed", prep: prepShow() });
   });
   surveyLeads.forEach((l, i) => {
-    const d = workday((i % 6) - 2);
+    // Surveys already reviewed happened over the last fortnight; the rest are this week.
+    const d = i < 6 ? workday(-(2 + i * 2)) : i === 6 ? workday(-1) : workday(i - 5);
     apps.push({ id: "ap-v" + i, kind: "survey", leadId: l.id, date: dayISO(d), time: ["08:30", "12:00", "14:30"][i % 3], host: "s-ciaran", status: d < 0 ? "done" : "confirmed", prep: prepSurvey() });
   });
 
@@ -339,8 +346,9 @@ export function buildSeed(): Omit<PodState, "portal" | "portalLead"> {
 
   // Quotes for the other live opportunities, from the existing quotation system.
   leads.filter((l) => ["quoted", "deposit", "manufacturing", "delivery", "installation", "handover", "aftercare"].includes(l.stage) && !quotes.some((q) => q.leadId === l.id)).forEach((l) => {
-    quotes.push({ id: "q-" + l.id.slice(6) + "-A", leadId: l.id, rev: "A", date: dayISO(-12), total: l.value, lines: baseLines(l.value), status: l.stage === "quoted" ? "sent" : "accepted", source: "Existing quotation system" });
-    drawings.push({ id: "d-" + l.id.slice(6) + "-A", leadId: l.id, rev: "A", title: l.model + " GA plan", date: dayISO(-11), by: "s-niall", status: l.stage === "quoted" ? "draft" : "approved", quoteRev: "A", changes: ["Standard layout"], source: l.sqm > 90 ? "Revit" : "AutoCAD" });
+    const signedEarlier = l.stage !== "quoted";
+    quotes.push({ id: "q-" + l.id.slice(6) + "-A", leadId: l.id, rev: "A", date: dayISO(signedEarlier ? -48 : -12), total: l.value, lines: baseLines(l.value), status: l.stage === "quoted" ? "sent" : "accepted", source: "Existing quotation system" });
+    drawings.push({ id: "d-" + l.id.slice(6) + "-A", leadId: l.id, rev: "A", title: l.model + " GA plan", date: dayISO(signedEarlier ? -46 : -11), by: "s-niall", status: l.stage === "quoted" ? "draft" : "approved", quoteRev: "A", changes: ["Standard layout"], source: l.sqm > 90 ? "Revit" : "AutoCAD" });
   });
 
   /* ── orders ── */
@@ -361,11 +369,11 @@ export function buildSeed(): Omit<PodState, "portal" | "portalLead"> {
       materialVariance: Math.round(est * (((i * 13) % 7) - 2) / 100),
       payments: [
         { label: "Deposit (50%)", amount: half, due: dayISO(-60 + i), status: pre ? (i % 2 ? "overdue" : "due") : "paid" },
-        { label: "On delivery (30%)", amount: Math.round(l.value * 0.3), due: dayISO(10 + i * 4), status: done || l.stage === "installation" ? "paid" : "scheduled" },
+        { label: "On delivery (30%)", amount: Math.round(l.value * 0.3), due: dayISO(14 + i * 3), status: done || l.stage === "installation" ? "paid" : "scheduled" },
         { label: "Handover balance (20%)", amount: l.value - half - Math.round(l.value * 0.3), due: dayISO(24 + i * 4), status: done ? "paid" : "scheduled" },
       ],
-      released: late || done, releasedAt: late || done ? dayISO(-30) : undefined, releasedBy: late || done ? "s-richard" : undefined,
-      approvals: late || done ? { internal: { by: "s-richard", at: dayISO(-32), rev: "A" }, customer: { at: dayISO(-31), name: "Customer", rev: "A" } } : {},
+      released: late || done, releasedAt: late || done ? dayISO(-38) : undefined, releasedBy: late || done ? "s-richard" : undefined,
+      approvals: late || done ? { internal: { by: "s-richard", at: dayISO(-42), rev: "A" }, customer: { at: dayISO(-40), name: customers.find((c) => c.id === l.customerId)?.name ?? "", rev: "A" } } : {},
       deliveryWeek: dayISO(14 + i * 3),
     };
     orders.push(o);
@@ -376,7 +384,8 @@ export function buildSeed(): Omit<PodState, "portal" | "portalLead"> {
   Object.assign(ord("PF-2609"), { deliveryWeek: dayISO(workday(16)) });
   Object.assign(ord("PF-2577"), { received: Math.round(192300 * 0.5), invoiced: Math.round(192300 * 0.8), deliveryWeek: dayISO(workday(3)) });
   ord("PF-2577").payments[1].status = "due";
-  Object.assign(ord("PF-2588"), { materialVariance: 5240 });
+  ord("PF-2577").payments[1].due = dayISO(workday(2));
+  Object.assign(ord("PF-2588"), { materialVariance: 5240, estCost: 185800 });
   Object.assign(ord("PF-2621"), { approvals: {}, released: false });
   Object.assign(ord("PF-2630"), { approvals: {}, released: false });
   // One unpaid deposit the Commercial agent should flag.
@@ -387,7 +396,7 @@ export function buildSeed(): Omit<PodState, "portal" | "portalLead"> {
   const mats = (ok: boolean[]) => ["Steel sections (MFC)", "Windows and doors", "Kitchen units", "Cladding", "Insulation"].map((item, i) => ({ item, ok: ok[i] ?? true }));
   const unit = (orderId: string, leadId: string, suffix: string, label: string, station: number, status: Unit["status"], extra: Partial<Unit> = {}): Unit => ({
     id: "PF-U-" + orderId.slice(3) + "-" + suffix, orderId, leadId, label, station, status,
-    stationStart: atISO(-1, "07:30"), estDone: atISO(0, "16:00"), planDone: atISO(0, "15:00"),
+    stationStart: atISO(-1, "07:30"), estDone: atISO(0, "14:30"), planDone: atISO(0, "15:00"),
     materials: mats([true, true, true, true, true]), drawingRev: "A", history: [], issues: [], ...extra,
   });
   const hist = (upTo: number) => STATIONS.slice(0, upTo).map((s, i) => ({ station: s.name, by: s.lead, at: atISO(-(upTo - i) * 2, "15:30") }));
@@ -402,13 +411,18 @@ export function buildSeed(): Omit<PodState, "portal" | "portalLead"> {
   orders.filter((o) => o.released && !["PF-2609", "PF-2588", "PF-2577"].includes(o.id)).forEach((o, i) => {
     const l = leads.find((x) => x.id === o.leadId)!;
     if (["handover", "aftercare"].includes(l.stage)) return;
-    const st = l.stage === "installation" || l.stage === "delivery" ? 7 : Math.min(6, (i * 3) % 7);
+    // Spread filler modules so no station runs over its normal load (2 per station).
+    const load = (k: number) => units.filter((u) => u.station === k && u.status !== "dispatched").length;
+    const st = l.stage === "installation" || l.stage === "delivery" ? 7 : [0, 1, 4, 6, 3, 5, 0, 1, 4].find((k) => load(k) < 2) ?? 0;
     units.push(unit(o.id, o.leadId, "A", "Module A of " + (l.sqm > 70 ? 2 : 1), st, st >= 7 ? "ready" : i === 2 ? "qc_hold" : "in_progress", {
       history: hist(st), issues: i === 2 ? [{ id: "iss-q1", text: "Bathroom tray fall incorrect, rework before QC sign-off", at: atISO(0, "08:40"), by: "s-darius", open: true }] : [],
       materials: mats([true, i % 3 !== 1, true, true, true]),
-      planDone: atISO(i % 3, "15:00"), estDone: atISO((i % 3) + (i % 2), "15:00"),
+      planDone: atISO(i % 3, "15:00"), estDone: atISO(i % 3, i === 3 ? "17:30" : "14:00"),
     }));
-    if (l.sqm > 70) units.push(unit(o.id, o.leadId, "B", "Module B of 2", Math.max(0, st - 1), "in_progress", { history: hist(Math.max(0, st - 1)), planDone: atISO((i % 3) + 1, "15:00"), estDone: atISO((i % 3) + 1, "15:00") }));
+    if (l.sqm > 70) {
+      const stB = st >= 7 ? 7 : [0, 1, 4, 6, 3, 5].find((k) => k <= st && load(k) < 2) ?? 0;
+      units.push(unit(o.id, o.leadId, "B", "Module B of 2", stB, stB >= 7 ? "ready" : "in_progress", { history: hist(stB), planDone: atISO((i % 3) + 1, "15:00"), estDone: atISO((i % 3) + 1, "14:00") }));
+    }
   });
   // Queue: the newest released module waits for steel framing.
   const fresh = units.find((u) => u.station === 0 && u.status === "in_progress" && !["PF-2609", "PF-2588", "PF-2577"].includes(u.orderId));
@@ -520,6 +534,7 @@ export function buildSeed(): Omit<PodState, "portal" | "portalLead"> {
   ];
 
   /* ── agent recommendations ── */
+  const notFramed = orders.filter((o) => !o.released || units.some((u) => u.orderId === o.id && u.station === 0)).length;
   const recs: AgentRec[] = [
     { id: "r-brennan", agent: "sales", title: "Siobhán and Declan Brennan have gone 6 days without contact", detail: "Intent 91. Planning approved, two showroom visits, asked about spring delivery. Their owner Seán is on leave. Suggest Laura takes the record and calls today after 5pm.", leadId: "PD-26-2871", kind: "follow_up", status: "pending", at: atISO(0, "06:30"), impact: "€189,500 opportunity",
       draft: "Hi Siobhán, it's Laura from The Pod Factory. Apologies for the delay getting back to you. I'm looking after your Pod 72 now and I'd love to talk through spring delivery slots. Would a call after 5pm today suit you and Declan?" },
@@ -528,7 +543,7 @@ export function buildSeed(): Omit<PodState, "portal" | "portalLead"> {
     { id: "r-design", agent: "design", title: "2 homes cannot enter manufacturing until revised drawings are approved", detail: "Byrne (PF-2621) rev C and O'Sullivan (PF-2630) rev B match their quotations and are waiting on your approval.", leadId: "PD-26-2621", kind: "block_release", status: "pending", at: atISO(0, "06:45") },
     { id: "r-fitz", agent: "success", title: "Noreen Fitzgerald has had no progress update for 9 days", detail: "Two questions unanswered. Her module is at electrical and plumbing today. A reply with approved photos is drafted.", leadId: "PD-26-2609", kind: "reply", status: "pending", at: atISO(0, "06:50") },
     { id: "r-cap", agent: "factory", title: "Walls and roof is over capacity this week", detail: "Four modules need the station; it can take three. PF-2588 module B is held. Moving two operatives from finishing on Thursday keeps the McCormack delivery date.", leadId: "PD-26-2588", kind: "capacity", status: "pending", at: atISO(0, "06:55"), impact: "Protects a €244,700 delivery" },
-    { id: "r-steel", agent: "commercial", title: "Steel sections are up 6.2% on the last MFC price list", detail: "Affects 9 orders not yet framed. Margin on PF-2588 falls from 24.1% to 21.9% with the cladding change. Review pricing for new quotations.", leadId: "PD-26-2588", kind: "margin", status: "pending", at: atISO(0, "07:00"), impact: "€5,240 variance" },
+    { id: "r-steel", agent: "commercial", title: "Steel sections are up 6.2% on the last MFC price list", detail: "Affects " + notFramed + " orders not yet framed. Margin on PF-2588 falls from 24.1% to 21.9% with the cladding change. Review pricing for new quotations.", leadId: "PD-26-2588", kind: "margin", status: "pending", at: atISO(0, "07:00"), impact: "€5,240 variance" },
   ];
   if (unpaid) recs.push({ id: "r-dep", agent: "commercial", title: "Deposit for " + unpaid.id + " is unpaid", detail: "Quotation accepted but the 50% deposit hasn't arrived. Release is held until it does.", leadId: unpaid.leadId, kind: "deposit", status: "pending", at: atISO(0, "07:02"), impact: "€" + unpaid.depositDue.toLocaleString("en-IE") + " deposit" });
 

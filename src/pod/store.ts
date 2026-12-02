@@ -45,6 +45,15 @@ function update(fn: (s: PodState) => void) {
   commit(next);
 }
 
+// Another tab changed the demo: follow it, so two open tabs never fight.
+if (typeof window !== "undefined") {
+  window.addEventListener("storage", (e) => {
+    if (e.key !== KEY) return;
+    if (!e.newValue) { state = fresh(); listeners.forEach((l) => l()); return; }
+    try { state = JSON.parse(e.newValue) as PodState; listeners.forEach((l) => l()); } catch { /* ignore */ }
+  });
+}
+
 export const pod = {
   get: () => state,
   subscribe(l: Listener) { listeners.add(l); return () => { listeners.delete(l); }; },
@@ -56,7 +65,13 @@ export function usePod(): PodState {
 /* ── small helpers ─────────────────────────────────────────────────────── */
 export const eur = (n: number, dp = 0) => "€" + n.toLocaleString("en-IE", { minimumFractionDigits: dp, maximumFractionDigits: dp });
 export const eurK = (n: number) => (Math.abs(n) >= 1e6 ? "€" + (n / 1e6).toFixed(2).replace(/\.?0+$/, "") + "m" : Math.abs(n) >= 1e4 ? "€" + Math.round(n / 1000) + "k" : eur(n));
-export const daysSince = (iso: string) => Math.floor((Date.now() - new Date(iso + (iso.length === 10 ? "T12:00:00" : "")).getTime()) / 86400000);
+/** Whole calendar days between a date (or datetime) and today, local time. */
+export const daysSince = (iso: string) => {
+  const d = new Date(iso.length === 10 ? iso + "T12:00:00" : iso);
+  const a = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+  const n = new Date();
+  return Math.round((Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) - a) / 86400000);
+};
 export const daysUntil = (iso: string) => -daysSince(iso);
 export function fmtDate(iso: string, withDay = false) {
   const d = new Date(iso.length === 10 ? iso + "T12:00:00" : iso);
@@ -71,6 +86,7 @@ export function relDay(iso: string) {
 }
 export function ago(iso: string) {
   const m = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+  if (m < -1) return "at " + fmtTime(iso);
   if (m < 1) return "just now";
   if (m < 60) return m + " min ago";
   const h = Math.round(m / 60);
@@ -130,7 +146,7 @@ export function releaseChecks(s: PodState, o: Order): CheckResult[] {
     { key: "deposit", label: "50% deposit received", ok: o.depositPaid >= o.depositDue, detail: eur(o.depositPaid) + " of " + eur(o.depositDue) },
     { key: "no_open_change", label: "No open change requests", ok: open.length === 0, detail: open.length ? open.map((v) => v.title + (v.amount ? " (+" + eur(v.amount) + ")" : "")).join(", ") : "All variations closed" },
     { key: "drawing_matches", label: "Drawing matches quotation", ok: match, detail: q && d ? (match ? "Quotation rev " + q.rev + " = drawing rev " + d.rev : "Quotation is rev " + q.rev + ", drawing rev " + d.rev + " matches rev " + d.quoteRev) : "Missing quotation or drawing" },
-    { key: "internal_approval", label: "Drawing approved internally", ok: !!d && d.status === "approved" && o.approvals.internal?.rev === d.rev, detail: o.approvals.internal && d && o.approvals.internal.rev === d.rev ? "Approved by " + sel.staffName(s, o.approvals.internal.by) : "Waiting on an authorised approver" },
+    { key: "internal_approval", label: "Drawing approved internally", ok: match && !!d && d.status === "approved" && o.approvals.internal?.rev === d.rev, detail: !match ? "Needs a drawing that matches rev " + (q?.rev ?? "?") : o.approvals.internal && d && o.approvals.internal.rev === d.rev ? "Approved by " + sel.staffName(s, o.approvals.internal.by) : "Waiting on an authorised approver" },
     { key: "customer_signoff", label: "Customer signed this revision", ok: !!q && q.status === "accepted" && o.approvals.customer?.rev === q.rev, detail: o.approvals.customer && q && o.approvals.customer.rev === q.rev ? "Signed " + fmtDate(o.approvals.customer.at) : "Not signed for rev " + (q?.rev ?? "?") },
     { key: "materials", label: "Long-lead materials ordered", ok: true, detail: "Steel and windows on order" },
   ];
@@ -303,7 +319,7 @@ export const act = {
       const t = threadFor(s, sv.leadId, "email", "Your site survey");
       const size = d.footprintL && d.footprintW ? d.footprintL + " m by " + d.footprintW + " m" : "the agreed footprint";
       t.draft = {
-        text: "Hi " + firstName(s, sv.leadId) + ", thanks for having Ciarán out today. Your site takes " + size + " comfortably" + (d.access ? ", and access is " + d.access.toLowerCase() : "") + ". " + (d.crane ? "We'll lift your home in with " + d.crane.toLowerCase() + ". " : "") + (d.sewer ? "On services: " + d.sewer.toLowerCase() + ". " : "") + "Your quotation with groundworks itemised will follow from Laura. If anything on site changes before then, just reply here.",
+        text: "Hi " + firstName(s, sv.leadId) + ", thanks for having Ciarán out today. Your site takes " + size + " comfortably" + (d.access ? ", and access is " + d.access.toLowerCase() : "") + ". " + (d.crane ? "We'll lift your home in with a " + d.crane.toLowerCase().replace(/^an? /, "") + ". " : "") + (d.sewer ? "On services: " + d.sewer.toLowerCase() + ". " : "") + "Your quotation with groundworks itemised will follow from Laura. If anything on site changes before then, just reply here.",
         by: "Survey Coordinator", sources: ["Survey " + sv.id + " submitted by Ciarán Moran", "Approved product information"], guard: ["No price quoted by the agent", "No planning advice given", missing.length ? "Missing: " + missing.join(", ") : "Survey complete"],
       };
       t.deadline = atISO(1, "17:00"); t.assignee = l.owner || "s-laura"; t.status = "open";
@@ -651,6 +667,10 @@ export const act = {
     });
   },
 };
+
+/* For area modules that add their own actions: same write path as the actions above. */
+export const mutate = update;
+export const helpers = { nid, log, addTask, queueUpdate, threadFor, sendOn, custName, firstName };
 
 export function stageTone(st: Stage): "neutral" | "ok" | "warn" | "bad" | "accent" | "info" {
   if (st === "lost") return "bad";

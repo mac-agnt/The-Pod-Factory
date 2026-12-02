@@ -3,6 +3,7 @@ import type { Portal } from "./types";
 import FactoryPortal from "./portals/FactoryPortal";
 import SurveyorPortal from "./portals/SurveyorPortal";
 import CustomerPortal from "./portals/CustomerPortal";
+import { DemoGuide } from "./DemoGuide";
 import "./portal.css";
 
 export const PORTALS: { id: Portal; label: string; who: string }[] = [
@@ -23,6 +24,7 @@ export function PortalSwitch() {
           <button key={p.id} type="button" aria-pressed={s.portal === p.id} title={p.who} onClick={() => act.setPortal(p.id)}>{p.label}</button>
         ))}
       </div>
+      <DemoGuide />
     </div>
   );
 }
