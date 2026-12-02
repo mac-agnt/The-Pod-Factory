@@ -128,7 +128,7 @@ export default function Finance({ a, color, series }: AreaProps) {
         <Card title={a.chartTitle} meta="Against the same months last year" style={{ "--i": 2 } as CSSProperties}>
           <TrendChart labels={series.labels} cur={series.cur} prev={series.prev} color={color} fmt={fmt} curLabel="This year" prevLabel="Last year" height={200} />
         </Card>
-        <Card title="Gross margin" meta="Against a 35% target" style={{ "--i": 3 } as CSSProperties} actions={<Chip tone={/^[−-]/.test(a.metrics[2]?.[2] || "") ? "bad" : "ok"}>{a.metrics[2]?.[2]}</Chip>}>
+        <Card title="Gross margin" meta="Against a 24% target" style={{ "--i": 3 } as CSSProperties} actions={<Chip tone={/^[−-]/.test(a.metrics[2]?.[2] || "") ? "bad" : "ok"}>{a.metrics[2]?.[2]}</Chip>}>
           <TickGauge value={margin / 35} color={color}>
             <b>{a.metrics[2]?.[1]}</b>
             <span>gross margin</span>

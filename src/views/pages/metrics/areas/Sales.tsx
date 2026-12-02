@@ -43,7 +43,7 @@ export default function Sales({ a, color, grid, series, openDrawer }: AreaProps)
       });
       const rest = series.cur[m] * 0.42;
       const restBefore = m > 0 ? series.cur[m - 1] * 0.42 : rest;
-      return { rows: list, rest: { key: "rest", name: "Every other account", sub: "Trade counter and walk-ins", value: rest, delta: M.pctChange(rest, restBefore), color: "var(--track)" } };
+      return { rows: list, rest: { key: "rest", name: "Every other contract", sub: "Pod 45, Pod 52 and smaller orders", value: rest, delta: M.pctChange(rest, restBefore), color: "var(--track)" } };
     };
   }, [a, series, last]);
 
@@ -64,7 +64,7 @@ export default function Sales({ a, color, grid, series, openDrawer }: AreaProps)
     <>
       <div className="ma-row ma-row-a">
         <Card
-          title="Revenue by month"
+          title="Contract value by month"
           meta="Pick a month to see who drove it"
           style={{ "--i": 0 } as CSSProperties}
           actions={
@@ -86,7 +86,7 @@ export default function Sales({ a, color, grid, series, openDrawer }: AreaProps)
           <div className="ma-hero">
             <b>{fmt(series.cur[at])}</b>
             <Delta text={M.signed(mDelta)} up={mDelta >= 0} />
-            <span>{month} revenue{at === last ? ", month to date" : ""}</span>
+            <span>{month} contracts{at === last ? ", month to date" : ""}</span>
           </div>
           <MonthBars labels={series.labels.slice(off)} values={series.cur.slice(off)} goal={goal} goalLabel={`Goal ${fmt(goal)}`} fmt={fmt} selected={at - off} onSelect={(i) => setSel(i + off)} color={color} />
         </Card>
@@ -111,14 +111,14 @@ export default function Sales({ a, color, grid, series, openDrawer }: AreaProps)
 
       <div className="ma-sec">
         <h3>Who drove {month}</h3>
-        <span>Accounts and channels re-rank as you pick a month</span>
+        <span>Contracts and sources re-rank as you pick a month</span>
       </div>
 
       <div className="ma-row ma-row-b">
-        <Card title={`Top accounts · ${month}`} meta="Change on the month before" style={{ "--i": 2 } as CSSProperties}>
+        <Card title={`Top contracts · ${month}`} meta="Change on the month before" style={{ "--i": 2 } as CSSProperties}>
           <Leaderboard rows={accounts(at).rows} pinned={accounts(at).rest} fmt={fmt} />
         </Card>
-        <Card title={a.splitTitle} meta={`${month}, share of revenue`} style={{ "--i": 3 } as CSSProperties}>
+        <Card title={a.splitTitle} meta={`${month}, share of contract value`} style={{ "--i": 3 } as CSSProperties}>
           <RingSplit rows={channels} center={fmt(series.cur[at])} centerSub={month.toUpperCase()} />
         </Card>
         <Card

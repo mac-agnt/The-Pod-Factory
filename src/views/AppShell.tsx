@@ -33,6 +33,7 @@ import BackgroundGallery from "./overlays/BackgroundGallery";
 import { registerNav } from "../pod/nav";
 import { usePod } from "../pod/store";
 import { RecordDrawer } from "../pod/kit";
+import { PodBridge } from "../pod/bridge";
 import { PortalHost, PortalSwitch } from "../pod/PortalSwitch";
 import PodSales from "../pod/pages/Sales";
 import PodSurveys from "../pod/pages/Surveys";
@@ -243,6 +244,7 @@ export default function AppShell({ v }: Props) {
       {v.paletteOpen && <CommandPalette v={v} />}
       {v.bgGallery?.open && <BackgroundGallery v={v} />}
       <RecordDrawer />
+      <PodBridge notify={v.notify} pod={pod} />
     </div>
     </>
   );

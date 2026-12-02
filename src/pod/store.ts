@@ -6,7 +6,7 @@ import { IMG, STATIONS, atISO, buildSeed, dayISO } from "./seed";
    from it and writes through the actions below, so a change made anywhere
    shows everywhere. State is kept in this browser (localStorage) until Reset. */
 
-const KEY = "pod.state.v3";
+const KEY = "pod.state.v4";
 type Listener = () => void;
 const listeners = new Set<Listener>();
 
@@ -193,7 +193,12 @@ function queueUpdate(s: PodState, leadId: Id, title: string, body: string, sourc
 
 /* ── actions ───────────────────────────────────────────────────────────── */
 export const act = {
-  reset() { try { localStorage.removeItem(KEY); } catch { /* ignore */ } commit(fresh()); },
+  /** Back to this morning: clears the saved demo and reloads, so Pulse's own state starts fresh too. */
+  reset() {
+    try { localStorage.removeItem(KEY); } catch { /* ignore */ }
+    commit(fresh());
+    if (typeof window !== "undefined") window.setTimeout(() => window.location.reload(), 60);
+  },
   setPortal(p: Portal, lead?: Id) { update((s) => { s.portal = p; if (lead) s.portalLead = lead; }); },
   openRecord(id?: Id) { update((s) => { s.record = id; }); },
   focus(page: string, id?: Id, tab?: string) { update((s) => { s.focus = { page, id, tab, n: (s.focus?.n || 0) + 1 }; }); },

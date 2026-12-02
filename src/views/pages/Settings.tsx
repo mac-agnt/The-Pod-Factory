@@ -245,13 +245,14 @@ function IntegrationsPanel({ m, fixes, setFix, record, onReconnected }: {
   const [busy, setBusy] = useState<string | null>(null);
   const timers = useRef<number[]>([]);
   useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
-  const tones = cards.map((it) => (fixes[it.name]?.connected ? "ok" : toneOfStyle(it.statusStyle)));
+  // A proposed connection that is requested stays proposed: only a reconnected one turns ok.
+  const tones = cards.map((it) => (fixes[it.name]?.connected && fixes[it.name]?.wasBad ? "ok" : toneOfStyle(it.statusStyle)));
   const count = (t: Tone) => tones.filter((x) => x === t).length;
   const stats: [string, number, Tone | undefined][] = [
-    ["Connected", count("ok"), "ok"],
-    ["Read or write only", count("warn"), "warn"],
+    ["Existing systems", count("ok"), "ok"],
+    ["Simulated", count("warn"), "warn"],
     ["Disconnected", count("bad"), "bad"],
-    ["Not connected", count("neutral"), undefined],
+    ["Proposed", count("neutral"), undefined],
   ];
   const run = (it: any, tone: Tone) => {
     if (busy) return;
@@ -262,7 +263,7 @@ function IntegrationsPanel({ m, fixes, setFix, record, onReconnected }: {
         const at = clockNow();
         if (tone === "bad" || tone === "neutral") {
           setFix(it.name, { connected: true, wasBad: tone === "bad", synced: at });
-          record("Integrations", it.name, String(it.status), "connected");
+          record("Integrations", it.name, String(it.status), tone === "bad" ? "connected" : "connection requested");
           if (tone === "bad") onReconnected(it.name);
         } else setFix(it.name, { ...fixes[it.name], synced: at });
       }, 1100),
@@ -284,7 +285,7 @@ function IntegrationsPanel({ m, fixes, setFix, record, onReconnected }: {
           const on = /background:var\(--accent\)/.test(String(it.toggleTrackStyle));
           const tint = /;color:([^;]+)/.exec(String(it.appTileStyle))?.[1]?.trim() || "var(--ink)";
           const working = busy === it.name;
-          const action = tone === "bad" ? "Reconnect" : tone === "neutral" ? "Connect" : "Sync now";
+          const action = tone === "bad" ? "Reconnect" : tone === "neutral" ? (fixes[it.name]?.connected ? "Requested" : "Request connection") : "Sync now";
           return (
             <Card key={it.name} className="ad-int" style={{ "--i": i } as CSSProperties}>
               <div className="ad-int-body">
@@ -306,7 +307,7 @@ function IntegrationsPanel({ m, fixes, setFix, record, onReconnected }: {
                 <div className="ad-int-name">
                   <b>{it.name}</b>
                   <Chip tone={tone} dot>
-                    {fix?.connected ? "connected" : it.status}
+                    {fix?.connected ? (fix.wasBad ? "connected" : "requested") : it.status}
                   </Chip>
                 </div>
                 <p className="ad-int-sync">
@@ -324,7 +325,7 @@ function IntegrationsPanel({ m, fixes, setFix, record, onReconnected }: {
               <div className="ad-int-foot">
                 <Btn size="sm" variant={tone === "bad" ? "danger" : tone === "neutral" ? "primary" : "secondary"} disabled={working} onClick={() => run(it, tone)}>
                   {working && <span className="ad-spin" aria-hidden="true" />}
-                  {working ? (tone === "bad" ? "Reconnecting" : tone === "neutral" ? "Connecting" : "Syncing") : action}
+                  {working ? (tone === "bad" ? "Reconnecting" : tone === "neutral" ? "Requesting" : "Syncing") : action}
                 </Btn>
                 <span>{fix?.connected && tone === "ok" && it.usage === "—" ? "Ready to use" : it.usage}</span>
               </div>

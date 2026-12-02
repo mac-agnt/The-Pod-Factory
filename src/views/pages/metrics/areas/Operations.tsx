@@ -9,19 +9,19 @@ import { PLACES, SITES } from "../../../../components/geo";
 
 const DAY = ["Mon", "Tue", "Wed", "Thu", "Fri"];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const WORK = ["Boiler service", "Heat pump install", "Pre-install survey", "Radiator swap", "Commissioning", "Leak repair"];
-const CLIENTS = ["Casey Builders", "Dunne & Sons", "Fitzgerald Heating", "Riverside Developments", "Ó Riain, Glanmire", "Kelleher, Cobh", "Murphy, Douglas", "Walsh, Blarney"];
+const WORK = ["Delivery and crane lift", "Module set and stitch", "Foundation pad check", "Services connection", "Snagging visit", "Handover"];
+const CLIENTS = ["Doherty, Athboy", "McCormack, Dunboyne", "Kavanagh, Ratoath", "Fitzgerald, Kells", "Byrne, Slane", "O'Sullivan, Clonee", "Cassidy, Navan", "Brennan, Trim"];
 // Where the yards and this week's sites really are: GEO in data.js, re-skinned per client.
-const HOME: [number, number] = [51.9, -8.47];
+const HOME: [number, number] = [53.5126, -6.5386];
 
-/* Operations: who is where this week, the yards and the vans on the road, and
-   jobs by month. Unassigned work sits in its own lane with an Assign button. */
+/* Delivery and install: who is where this week, the factory and this week's sites, and
+   homes installed by month. Unassigned work sits in its own lane with an Assign button. */
 export default function Operations({ a, color, grid, openDrawer }: AreaProps) {
   const noun = M.nounOf(a);
   const [moved, setMoved] = useState<Record<string, string>>({});
   const [active, setActive] = useState<string | null>(null);
   const [view, setView] = useState("week");
-  const locs = a.legend || ["Head office"];
+  const locs = a.legend || ["Dunshaughlin factory"];
   const locColor = (l: string) => LOC_COLORS[Math.max(0, locs.indexOf(l))] || "var(--neutral)";
   const locOf = (s: string) => locs.find((l) => l.toLowerCase().startsWith(s.toLowerCase().split(" ")[0])) || locs[0];
 
@@ -55,8 +55,8 @@ export default function Operations({ a, color, grid, openDrawer }: AreaProps) {
       });
     });
     const open: Job[] = [
-      { id: "u-1", lane: "Unassigned", day: Math.min(4, dow + 1), start: 9, dur: 2, title: "Site visit", client: "Ballincollig depot", loc: locOf("Ballincollig"), locColor: locColor(locOf("Ballincollig")) },
-      { id: "u-2", lane: "Unassigned", day: Math.min(4, dow + 2), start: 14, dur: 1.5, title: "Pre-install survey", client: "Ó Riain, Glanmire", loc: locOf("Head"), locColor: locColor(locOf("Head")) },
+      { id: "u-1", lane: "Unassigned", day: Math.min(4, dow + 1), start: 9, dur: 2, title: "Foundation pad check", client: "Doherty, Athboy", loc: locs[0], locColor: locColor(locs[0]) },
+      { id: "u-2", lane: "Unassigned", day: Math.min(4, dow + 2), start: 14, dur: 1.5, title: "Crane access check", client: "Lynch, Navan", loc: locs[0], locColor: locColor(locs[0]) },
     ];
     return { baseJobs: jobs.concat(open), lanes0: crew.map((r) => r[0]) };
   }, [a]); // crew, locs and dow all derive from a and today
@@ -123,8 +123,8 @@ export default function Operations({ a, color, grid, openDrawer }: AreaProps) {
 
       <div className="ma-row ma-row-b">
         <Card
-          title="Yards and vans"
-          meta="This week's sites by yard, vans on the road"
+          title="Factory and sites"
+          meta="This week's sites from Dunshaughlin, loads on the road"
           style={{ "--i": 1 } as CSSProperties}
           actions={
             <Chip tone="ok" dot>
@@ -134,7 +134,7 @@ export default function Operations({ a, color, grid, openDrawer }: AreaProps) {
         >
           <DepotMap depots={depots} sites={sites} active={active} onActive={setActive} />
         </Card>
-        <Card title={a.chartTitle} meta="Stacked by yard" style={{ "--i": 2 } as CSSProperties}>
+        <Card title={a.chartTitle} meta="From the Dunshaughlin factory" style={{ "--i": 2 } as CSSProperties}>
           {a.stacked && a.legend && <StackedCols cols={a.stacked} legend={a.legend} color={color} />}
         </Card>
         <Card

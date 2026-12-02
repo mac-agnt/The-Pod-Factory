@@ -8,7 +8,7 @@ export default function BrandLogo({ tool, size = 24 }: { tool: string; size?: nu
   const p = useId().replace(/[^a-zA-Z0-9]/g, "");
   if (!m)
     return (
-      <span aria-hidden="true" style={{ display: "inline-grid", placeItems: "center", width: size, height: size, fontSize: Math.max(9, size * 0.42), fontWeight: 700 }}>
+      <span aria-hidden="true" style={{ display: "inline-grid", placeItems: "center", width: size, height: size, fontSize: Math.max(9, size * 0.42), fontWeight: 700, color: "#1d2126" }}>
         {tool.slice(0, 2).toUpperCase()}
       </span>
     );

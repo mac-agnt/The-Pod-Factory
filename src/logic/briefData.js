@@ -118,7 +118,7 @@ export const BRIEF = {
     {id:"money", title:"Money and margin", tab:"Money", sources:["steel","quote","csv"],
      summary:"Steel sections are up 6.2% on the last MFC price list, which touches nine orders not yet framed. Margin on PF-2588 drops from 24.1% to 21.9%.",
      numbers:[
-       {label:"Steel section prices", value:"+6.2%", delta:"9 orders", tone:"down", note:"not yet framed", source:"steel",
+       {label:"Steel section prices", value:"+6.2%", delta:"6 orders", tone:"down", note:"not yet framed", source:"steel",
         spark:[.3,.32,.34,.33,.38,.4,.44,.5,.78]},
        {label:"Deposits this month", value:"€1.21m", delta:"+3 homes", tone:"up", note:"50% on order", source:"csv",
         spark:[.4,.46,.42,.5,.56,.52,.62,.68,.8]}

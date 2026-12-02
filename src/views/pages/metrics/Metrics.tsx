@@ -21,7 +21,9 @@ type Kpi = { label: string; value: string; delta: string; hint: string; remove: 
 type Aspect = { id: string; label: string; color: string; custom?: boolean; active: boolean; pick: () => void };
 
 /* Each registered area gets its own dashboard concept; custom filters use the shared layout. */
-const CONCEPTS: Record<string, (p: AreaProps) => JSX.Element> = { sales: Sales, development: Development, marketing: Marketing, operations: Operations, finance: Finance, support: Support };
+/* Pod Factory areas reuse the template concepts: surveys = Support, install = Operations, commercial = Finance.
+   Production has no concept and uses the shared layout. */
+const CONCEPTS: Record<string, (p: AreaProps) => JSX.Element> = { sales: Sales, surveys: Support, install: Operations, commercial: Finance, marketing: Marketing, development: Development, operations: Operations, finance: Finance, support: Support };
 
 /** Four across at most, and never a lone card on the last row. */
 const kpiCols = (n: number) => (n <= 4 ? Math.max(1, n) : n === 5 || n === 6 ? 3 : 4);
@@ -97,7 +99,7 @@ export default function Metrics({ v }: { v: any }) {
         <header className="mx-head">
           <div className="mx-head-text">
             <h1>Dashboards</h1>
-            <p>Revenue, cash and delivery across the business, set against the same months last year.</p>
+            <p>Sales, surveys, production, installs and cash across the business, set against the same months last year.</p>
           </div>
           <div className="mx-head-actions">
             <button type="button" className={v.kpiEdit ? "mx-btn is-on" : "mx-btn"} onClick={v.toggleKpiEdit} aria-pressed={!!v.kpiEdit}>
@@ -142,7 +144,7 @@ export default function Metrics({ v }: { v: any }) {
             <div className="mx-filter-head">
               <div>
                 <b>Add a dashboard</b>
-                <p>Name it the way you'd say it: a depot, a customer group, a project. Pulse builds it from the tools it already reads.</p>
+                <p>Name it the way you'd say it: a model, a town, a subcontractor. Pulse builds it from the tools it already reads.</p>
               </div>
               <button type="button" className="mx-btn" onClick={v.toggleFilterMenu}>
                 Close
@@ -161,7 +163,7 @@ export default function Metrics({ v }: { v: any }) {
               </div>
             )}
             <div className="mx-filter-new">
-              <input value={v.customFilter ?? ""} onChange={v.setCustomFilter} onKeyDown={v.onCustomFilterKey} placeholder="Scotland expansion, late supplier deliveries…" aria-label="Name the new dashboard" ref={nameBox} />
+              <input value={v.customFilter ?? ""} onChange={v.setCustomFilter} onKeyDown={v.onCustomFilterKey} placeholder="Pod 72 orders, Navan sites…" aria-label="Name the new dashboard" ref={nameBox} />
               <button type="button" className="mx-btn mx-btn-accent" onClick={v.addCustomFilter}>
                 Create dashboard
               </button>

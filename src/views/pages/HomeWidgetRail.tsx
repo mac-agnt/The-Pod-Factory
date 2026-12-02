@@ -213,9 +213,9 @@ function VisitsWidget({ v, i, edit, leaving, remove }: W) {
     <Card
       className={cls("hm-w", edit && "is-edit", leaving && "is-leaving")}
       style={{ "--i": i } as CSSProperties}
-      title="Site visits this week"
+      title="Site surveys this week"
       meta={visits.length + " booked" + (flagged ? " · " + flagged + " needs an installer" : "")}
-      actions={edit ? <Remove what="Site visits" on={remove} /> : undefined}
+      actions={edit ? <Remove what="Site surveys" on={remove} /> : undefined}
     >
       {visits.map((x) => {
         const [day, ...time] = x.when.split(" ");
@@ -230,7 +230,7 @@ function VisitsWidget({ v, i, edit, leaving, remove }: W) {
               <b>{what}</b>
               {where.length > 0 && <small>{where.join(" · ")}</small>}
             </span>
-            <i className="hm-visit-dot" style={{ "--c": x.dot } as CSSProperties} aria-label={x.dot === "var(--warn)" ? "Needs an installer" : "Booked"} />
+            <i className="hm-visit-dot" style={{ "--c": x.dot } as CSSProperties} aria-label={x.dot === "var(--warn)" ? "Not confirmed yet" : "Booked"} />
           </div>
         );
       })}

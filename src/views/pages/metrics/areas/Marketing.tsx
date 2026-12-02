@@ -7,7 +7,7 @@ import { sum, type AreaProps } from "./types";
 
 const CH_COLORS = ["var(--c)", "#9fd6f0", "#c8b4f0", "#7fd8a4", "#e2a08c"];
 // How well each channel tends to convert, relative to the rest. Referrals close best.
-const QUALITY: Record<string, number> = { referral: 1.35, direct: 1.12, search: 0.84, "trade shows": 0.7 };
+const QUALITY: Record<string, number> = { referral: 1.35, "showroom events": 1.4, search: 0.84, social: 0.45 };
 
 /* Share n out across weights so the parts are whole numbers that add up exactly. */
 function apportion(n: number, weights: number[], caps: number[]) {
@@ -70,7 +70,7 @@ export default function Marketing({ a, color, series }: AreaProps) {
     <>
       <div className="ma-row ma-row-a">
         <Card
-          title="From channel to repeat order"
+          title="From channel to deposit"
           meta="Hover a channel to follow it through every stage"
           style={{ "--i": 0 } as CSSProperties}
           actions={<Chip tone="accent">{endToEnd}% end to end</Chip>}
@@ -93,11 +93,11 @@ export default function Marketing({ a, color, series }: AreaProps) {
           </div>
           <Alluvial stages={stages} flows={flows} active={active} onActive={setActive} />
         </Card>
-        <Card title="Where to spend" meta="Cost per enquiry against win rate, sized by enquiries" style={{ "--i": 1 } as CSSProperties}>
-          <Quadrant points={points} xFmt={(n) => "€" + n.toFixed(2)} yFmt={(n) => n.toFixed(0) + "%"} xLabel="Cost per enquiry" yLabel="Win rate" active={active} onActive={setActive} />
+        <Card title="Where to spend" meta="Cost per enquiry against showroom rate, sized by enquiries" style={{ "--i": 1 } as CSSProperties}>
+          <Quadrant points={points} xFmt={(n) => "€" + n.toFixed(2)} yFmt={(n) => n.toFixed(0) + "%"} xLabel="Cost per enquiry" yLabel="Showroom rate" active={active} onActive={setActive} />
           {best && (
             <p className="ma-note">
-              <b>{best.label}</b> wins {best.y.toFixed(0)}% of what it brings in. Worth asking happy customers for more of them.
+              <b>{best.label}</b> brings {best.y.toFixed(0)}% of its enquiries to the showroom. Worth putting more behind it.
             </p>
           )}
         </Card>
