@@ -5,7 +5,7 @@ import SideNav from "./SideNav";
 import type { MenuItem } from "../components/ui";
 import { ICONS } from "../logic/data";
 import TopBar from "./topbar/TopBar";
-import { MeMini, MeRow, MeStatus } from "./MeCard";
+import { MeMini, MeRow } from "./MeCard";
 import Metrics from "./pages/metrics/Metrics";
 import Home from "./pages/Home";
 import Brief from "./pages/brief/Brief";
@@ -34,7 +34,7 @@ import { registerNav } from "../pod/nav";
 import { usePod } from "../pod/store";
 import { RecordDrawer } from "../pod/kit";
 import { PodBridge } from "../pod/bridge";
-import { PortalHost, PortalSwitch } from "../pod/PortalSwitch";
+import { PortalHost, PortalMini, PortalSwitch } from "../pod/PortalSwitch";
 import PodSales from "../pod/pages/Sales";
 import PodSurveys from "../pod/pages/Surveys";
 import PodInbox from "../pod/pages/Inbox";
@@ -116,7 +116,7 @@ export default function AppShell({ v }: Props) {
               {"The Pod Factory"}
             </span>
             <span style={{"display":"block","marginTop":"2px","fontSize":"9px","fontWeight":"500","letterSpacing":".16em","color":"var(--accent)"}}>
-              {"PULSE · MODULAR HOMES"}
+              {"PULSE · MEATH"}
             </span>
           </span>
           {v.railOpen && (
@@ -130,14 +130,13 @@ export default function AppShell({ v }: Props) {
             </>
           )}
         </div>
-        {v.railOpen && <PortalSwitch />}
         <SideNav side={v.side} open={v.railOpen} create={createMenu(v)} onSearch={v.openPalette} />
         <div style={{"flex":"1","minHeight":"10px"}} />
         {v.railOpen && (
           <>
             <div className="me-card">
               <MeRow />
-              <MeStatus />
+              <PortalSwitch />
               <button className="ix4" onClick={v.goSettings} onPointerEnter={v.setBtnIn} onPointerLeave={v.setBtnOut} style={{"position":"relative","width":"100%","height":"44px","marginTop":"12px","display":"flex","alignItems":"center","gap":"10px","padding":"0 5px 0 16px","background":"var(--surface-2)","border":"1px solid var(--border)","borderRadius":"999px","color":"var(--ink)","fontSize":"14px","fontWeight":"600","letterSpacing":"-.1px","cursor":"pointer","overflow":"hidden","isolation":"isolate","boxShadow":"0 1px 0 rgba(255,255,255,.05) inset,0 2px 8px rgba(0,0,0,.18)","transition":"border-color .4s var(--ease)"}}>
                 <span style={css(v.setDotStyle)} />
                 <span style={css(v.setSheen)} />
@@ -172,6 +171,7 @@ export default function AppShell({ v }: Props) {
                 {"Settings"}
               </span>
             </button>
+            <PortalMini />
             <div style={css(cat(v.railRowStyle, "margin-top:10px;padding:12px 10px;border-top:1px solid var(--border)"))}>
               <MeMini />
               <span style={css(v.brandStyle)}>

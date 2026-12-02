@@ -48,21 +48,23 @@ html,body{margin:0;padding:0;height:100%}
 --hero-grad:linear-gradient(180deg,#111112 0%,#2a2a2e 18%,#44444a 40%,#5e5e66 60%,#3c3c42 82%,#141415 100%)}
 
 [data-theme="light"]{
---panel:#f9f9f8;--seg-track:#ededeb;--seg-thumb-shadow:0 1px 3px rgba(17,17,20,.12),0 0 0 1px rgba(17,17,20,.04);--rail-active:#ffffff;--rail-active-ring:0 1px 2px rgba(17,17,20,.08),inset 0 0 0 1px rgba(17,17,20,.06);
---bg:#f0f0ee;--rail:rgba(255,255,255,.6);--surface:#ffffff;--surface-2:#f5f5f4;
---surface-strong:#ffffff;--overlay:rgba(255,255,255,.97);--tooltip:rgba(22,22,26,.96);--tooltip-ink:#ffffff;
---border:rgba(17,17,20,.08);--border-strong:rgba(17,17,20,.17);--card-shadow:0 1px 2px rgba(17,17,20,.04);
---ink:#151518;--body:#3b3d42;--dim:#6a6d74;--faint:#999ca3;--mid:#7f8289;
---accent:#0071e3;--on-accent:#ffffff;--on-accent-2:rgba(255,255,255,.78);--on-accent-strong:rgba(255,255,255,.92);--on-accent-soft:rgba(255,255,255,.32);
---accent-hover:#0064c8;--accent-soft:rgba(0,113,227,.1);--accent-faint:rgba(0,113,227,.05);--accent-line:rgba(0,113,227,.3);
---ok:#12794a;--ok-soft:rgba(18,121,74,.1);--warn:#a05a12;--warn-soft:rgba(176,108,26,.12);--bad:#c0261e;--bad-soft:rgba(192,38,30,.09);--bad-on-accent:#ffd9d4;--bad-on-accent-ink:#8c2118;--kpi-card:#ffffff;--kpi-ink:#151518;--kpi-dim:#6a6d74;--kpi-up:#12794a;--kpi-down:#c0261e;
---neutral:rgba(17,17,20,.22);--track:rgba(17,17,20,.07);--scrim:rgba(20,22,28,.24);
---pill-bg:#ffffff;--pill-ink:#151518;--surface-faint:#fafaf9;
---glass-surface:rgba(255,255,255,.58);--glass-surface-2:rgba(255,255,255,.72);--glass-border:rgba(255,255,255,.5);--glass-highlight:rgba(255,255,255,.7);--glass-shadow:rgba(20,30,45,.18);--glass-tint:rgba(150,190,230,.22);
---flap:linear-gradient(178deg,#ffffff 0%,#f1f1ef 49%,#e7e7e4 51%,#f7f7f6 100%);--flap-hinge:rgba(17,17,20,.14);--flap-notch:var(--bg);
---glow-a:rgba(0,113,227,.06);--glow-b:rgba(0,113,227,.03);--grid:rgba(17,17,20,.04);--ease:cubic-bezier(.2,.8,.2,1);
---bloom-a:rgba(0,113,227,.26);--bloom-b:rgba(96,190,255,.3);--bloom-c:rgba(158,120,255,.2);--hero-field:#ffffff;--records-card:#ffffff;--chip:#ffffff;--chip-border:rgba(17,17,20,.1);
---hero-grad:linear-gradient(180deg,#eef3fb 0%,#d9e6f8 30%,#c4d9f5 60%,#e9eff8 100%)}
+/* The Pod Factory: their site is white, light grey (#dbdbdb), black and charcoal (#212934),
+   with natural timber (#b39266) in the homes themselves. Charcoal leads; timber only warms the washes. */
+--panel:#ffffff;--seg-track:#ececeb;--seg-thumb-shadow:0 1px 3px rgba(17,18,20,.14),0 0 0 1px rgba(17,18,20,.05);--rail-active:#ffffff;--rail-active-ring:0 1px 2px rgba(17,18,20,.1),inset 0 0 0 1px rgba(17,18,20,.07);
+--bg:#e3e3e1;--rail:rgba(255,255,255,.55);--surface:#ffffff;--surface-2:#f4f4f3;
+--surface-strong:#ffffff;--overlay:rgba(255,255,255,.97);--tooltip:rgba(33,41,52,.97);--tooltip-ink:#ffffff;
+--border:rgba(17,18,20,.09);--border-strong:rgba(17,18,20,.19);--card-shadow:0 1px 2px rgba(17,18,20,.05);
+--ink:#111214;--body:#33363c;--dim:#63666d;--faint:#8e9197;--mid:#7a7d84;
+--accent:#212934;--on-accent:#ffffff;--on-accent-2:rgba(255,255,255,.78);--on-accent-strong:rgba(255,255,255,.92);--on-accent-soft:rgba(255,255,255,.3);
+--accent-hover:#11161d;--accent-soft:rgba(33,41,52,.08);--accent-faint:rgba(33,41,52,.04);--accent-line:rgba(33,41,52,.3);
+--ok:#1d7a4c;--ok-soft:rgba(29,122,76,.1);--warn:#9a5d12;--warn-soft:rgba(179,146,102,.2);--bad:#b8281f;--bad-soft:rgba(184,40,31,.09);--bad-on-accent:#ffd9d4;--bad-on-accent-ink:#8c2118;--kpi-card:#ffffff;--kpi-ink:#111214;--kpi-dim:#63666d;--kpi-up:#1d7a4c;--kpi-down:#b8281f;
+--neutral:rgba(17,18,20,.22);--track:rgba(17,18,20,.07);--scrim:rgba(17,18,20,.26);
+--pill-bg:#ffffff;--pill-ink:#111214;--surface-faint:#fafaf9;
+--glass-surface:rgba(255,255,255,.6);--glass-surface-2:rgba(255,255,255,.74);--glass-border:rgba(255,255,255,.55);--glass-highlight:rgba(255,255,255,.7);--glass-shadow:rgba(17,18,20,.16);--glass-tint:rgba(179,146,102,.14);
+--flap:linear-gradient(178deg,#ffffff 0%,#f1f1f0 49%,#e6e6e4 51%,#f7f7f6 100%);--flap-hinge:rgba(17,18,20,.14);--flap-notch:var(--bg);
+--glow-a:rgba(179,146,102,.08);--glow-b:rgba(33,41,52,.03);--grid:rgba(17,18,20,.04);--ease:cubic-bezier(.2,.8,.2,1);
+--bloom-a:rgba(179,146,102,.3);--bloom-b:rgba(33,41,52,.16);--bloom-c:rgba(179,146,102,.16);--hero-field:#ffffff;--records-card:#ffffff;--chip:#ffffff;--chip-border:rgba(17,18,20,.1);
+--hero-grad:linear-gradient(180deg,#f7f6f3 0%,#efe9e0 30%,#e4d9c8 60%,#f4f2ee 100%)}
 [data-theme="indigo"]{
 --bg:#0a0b13;--rail:rgba(255,255,255,.028);--surface:rgba(255,255,255,.045);--surface-2:rgba(255,255,255,.06);
 --surface-strong:rgba(21,22,32,.72);--overlay:rgba(24,25,36,.92);--tooltip:rgba(30,31,44,.98);--tooltip-ink:#f0f1fa;

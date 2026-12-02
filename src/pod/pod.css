@@ -67,15 +67,15 @@
 .pod-rec-body>.ui-chip{align-self:flex-start;margin-top:4px}
 .pod-rec-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 
-/* portal switch */
-.pod-switch{margin:0 0 14px;padding:10px;border:1px solid var(--border);border-radius:16px;background:var(--surface)}
-.pod-switch>small{display:block;margin:0 4px 8px;font-size:11px;color:var(--faint)}
-.pod-switch-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px}
-.pod-switch-grid button{height:30px;border:1px solid transparent;border-radius:10px;background:none;font:inherit;font-size:12px;font-weight:500;color:var(--dim);cursor:pointer;
-  transition:background-color .16s var(--ease),color .16s var(--ease)}
-.pod-switch-grid button:hover{background:var(--track);color:var(--ink)}
-.pod-switch-grid button[aria-pressed="true"]{background:var(--pill-bg);color:var(--pill-ink);font-weight:600}
-.pod-brand-logo{width:36px;height:36px;flex:none;border-radius:11px;background:#f6f5f1;display:flex;align-items:center;justify-content:center;overflow:hidden;border:0;padding:0;cursor:pointer}
+/* View as: sits in Richard's card where the status control used to be */
+.me-viewas{margin-top:14px}
+.me-viewas-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:3px;border:1px solid var(--border);border-radius:14px;background:var(--seg-track,var(--surface))}
+.me-viewas-grid button{height:28px;border:0;border-radius:10px;background:none;font:inherit;font-size:11.5px;font-weight:500;color:var(--dim);cursor:pointer;
+  transition:background-color .2s var(--ease),color .2s var(--ease)}
+.me-viewas-grid button:hover{color:var(--ink)}
+.me-viewas-grid button[aria-pressed="true"]{background:var(--pill-bg);color:var(--pill-ink);font-weight:600;box-shadow:var(--seg-thumb-shadow,0 1px 2px rgba(0,0,0,.22))}
+.me-viewas .pod-guide-row{margin-top:4px}
+.pod-brand-logo{width:36px;height:36px;flex:none;border-radius:11px;background:#ffffff;box-shadow:inset 0 0 0 1px rgba(17,18,20,.1);display:flex;align-items:center;justify-content:center;overflow:hidden;border:0;padding:0;cursor:pointer}
 .pod-brand-logo img{width:30px;height:auto}
 
 /* demo guide */
@@ -90,3 +90,23 @@
 .pod-guide-step p{margin:4px 0 0;font-size:12.5px;line-height:1.5;color:var(--dim)}
 .pod-guide-n{width:26px;height:26px;border-radius:999px;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:12px;font-weight:600}
 .pod-guide-act{padding-top:2px}
+.pod-mini-switch{width:40px;height:40px;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);border-radius:12px;
+  background:var(--surface);color:var(--dim);cursor:pointer}
+.pod-mini-switch:hover{color:var(--ink);border-color:var(--border-strong)}
+
+/* portal updates awaiting approval */
+.pod-uq{margin:0 0 16px;padding:14px 16px;border:1px solid var(--accent-line);border-radius:var(--card-r,18px);background:var(--accent-faint)}
+.pod-uq-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-bottom:10px}
+.pod-uq-head b{font-size:14px;color:var(--ink)}
+.pod-uq-head span{font-size:12px;color:var(--dim)}
+.pod-uq-list{display:flex;flex-direction:column;gap:8px}
+.pod-uq-item{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px;border-radius:14px;background:var(--surface);border:1px solid var(--border)}
+.pod-uq-img{width:72px;height:56px;border-radius:10px}
+.pod-uq-body{display:flex;flex-direction:column;gap:3px;min-width:0}
+.pod-uq-body small{font-size:11.5px;color:var(--faint)}
+.pod-uq-body b{font-size:13.5px;color:var(--ink)}
+.pod-uq-body p{margin:0;font-size:12.5px;color:var(--dim);line-height:1.45}
+.pod-uq-body .ui-chip{align-self:flex-start}
+.pod-uq-act{display:flex;flex-direction:column;gap:6px}
+@media (max-width:640px){.pod-uq-item{grid-template-columns:56px minmax(0,1fr)}.pod-uq-img{width:56px}.pod-uq-act{grid-column:1/-1;flex-direction:row}}
+.pod-uq-noimg{display:block;background:var(--surface-2)}

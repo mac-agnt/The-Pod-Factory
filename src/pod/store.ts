@@ -425,7 +425,7 @@ export const act = {
       s.tasks.filter((t) => t.leadId === leadId && /Approve drawing/.test(t.title)).forEach((t) => (t.status = "done"));
       s.recs.filter((r) => r.leadId === leadId && r.agent === "design" && r.status === "pending").forEach((r) => (r.status = "done"));
       log(s, sel.staffName(s, by), "Approved drawing rev " + d.rev + " and quotation rev " + d.quoteRev + " for " + custName(s, leadId), "design", leadId);
-      queueUpdate(s, leadId, "Your updated drawings are ready to sign", "Rev " + d.rev + " of your drawings matches your updated quotation. Please review and sign both in your portal.", "Internal approval of rev " + d.rev, "Design");
+      queueUpdate(s, leadId, "Your updated drawings are ready to sign", "Rev " + d.rev + " of your drawings matches your updated quotation. Please review and sign both in your portal.", "Internal approval of rev " + d.rev, "Design", IMG.pod72);
     });
   },
   /** Simulated e-signature by the customer (from the portal or the office). */
@@ -455,7 +455,7 @@ export const act = {
       }
       addTask(s, { title: "Schedule " + o.id + " onto steel framing", leadId, owner: "s-paddy", due: dayISO(1), priority: "Medium", source: "Release", area: "factory" });
       log(s, sel.staffName(s, by), "Released " + o.id + " to manufacturing with drawing rev " + d.rev, "factory", leadId);
-      queueUpdate(s, leadId, "Your home is going into production", "Your signed drawings are now with our factory team in Dunshaughlin. We'll share photos as each stage is finished.", "Manufacturing release", "Production");
+      queueUpdate(s, leadId, "Your home is going into production", "Your signed drawings are now with our factory team in Dunshaughlin. We'll share photos as each stage is finished.", "Manufacturing release", "Production", IMG.frame);
     });
   },
 

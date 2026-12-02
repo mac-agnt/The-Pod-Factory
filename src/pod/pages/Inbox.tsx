@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Btn, Chip, Empty, PageHead, SearchField, Seg } from "../../components/ui";
+import { UpdatesQueue } from "../UpdatesQueue";
 import { Kv, PodPage, StageChip, Who } from "../kit";
 import { goPage } from "../nav";
 import { act, eur, relDay, sel, usePod } from "../store";
@@ -56,6 +57,7 @@ export default function Inbox(_: { tab: string; setTab: (t: string) => void }) {
     <PodPage>
       <PageHead title="Customer inbox"
         sub={counts.open + " need a reply · " + overdue + " overdue · " + drafts + " replies drafted and waiting for approval · email and WhatsApp in one place"} />
+      <UpdatesQueue />
       <div className={"ib" + (reading ? " is-reading" : "")}>
         <aside className="ib-list">
           <div className="ib-filters">
